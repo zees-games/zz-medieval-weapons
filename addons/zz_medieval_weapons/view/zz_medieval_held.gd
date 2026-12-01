@@ -19,6 +19,9 @@ const WRIST := 0.075
 var shoulder: Vector3 = Vector3(0.22, -0.28, 0.14)
 var bone: float = 0.40
 var show_arms: bool = true
+## The node hangs from a carrier's hand bone (a figure's hand mount): the weapon sits in that hand as held, the carrier's own
+## clips move it, and no arms are drawn. The string, nocked arrow and limb flex still follow the anim.
+var hand_mounted: bool = false
 ## Draw a flying copy of a loosed arrow (see [ZzProjectileFlight]).
 var spawn_flight: bool = true
 var flight_parent: Node = null
@@ -178,6 +181,9 @@ func step(dt: float) -> void:
 
 
 func grip_transform() -> Transform3D:
+	if hand_mounted:
+		var hb := Basis.from_euler(_rad(_row.get("hold", Vector3.ZERO)))
+		return Transform3D(hb.scaled(Vector3.ONE * float(_row.get("scale", 1.0))), Vector3.ZERO)
 	var p := anim.pose()
 	var hold: Vector3 = _row.get("hold", Vector3.ZERO)
 	var rest: Vector3 = _row.get("rest", Vector3(0.3, -0.3, -0.5))
@@ -234,7 +240,8 @@ func apply() -> void:
 				centre = n + axis * plen * 0.5
 			var up := Vector3(0, 0, 1) if absf(axis.y) > 0.9 else Vector3.UP
 			_missile.transform = Transform3D(Basis.looking_at(axis, up), centre)
-	_place_arms(gx, p)
+	if not hand_mounted:
+		_place_arms(gx, p)
 
 
 ## Bends a rigged bow's limbs to [param pull]: each limb bone turns its share of

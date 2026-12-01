@@ -20,5 +20,7 @@ func _init() -> void:
 
 func grip_transform() -> Transform3D:
 	var t := super.grip_transform()
+	if hand_mounted:
+		return t
 	t.origin += hip_offset.lerp(aim_offset, anim.aim_weight())
 	return t

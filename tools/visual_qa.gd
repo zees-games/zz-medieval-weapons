@@ -24,6 +24,7 @@ const EYE := 1.6
 var _view: ZzMedievalViewModel = null
 var _world: ZzMedievalWorldModel = null
 var _body: Node3D = null
+var _figure: GSHumanoidFigure = null
 var _item := ""
 var _ops: Array = []
 var _next := 0
@@ -79,6 +80,7 @@ func _stage(item: String, clip: String) -> GSResult:
 		held.bind(StringName(item))
 		held.step(0.0)
 	_item = item
+	_figure.set_hold(GSHumanoidFigure.Hold.GUN if item in ["bow", "crossbow"] else GSHumanoidFigure.Hold.MELEE)
 	_ops = STEP_OPS[clip]
 	_next = 0
 	return GSResult.success(clip)
@@ -88,17 +90,15 @@ func _stage(item: String, clip: String) -> GSResult:
 ## model's shoulders hang from.
 func _make_person() -> void:
 	_body = Node3D.new()
-	var figure := GSHumanoidFigure.new()
-	figure.name = "Figure"
-	_body.add_child(figure)
-	figure.build(GSHumanoidLook.stock(0), 1.8)
-	var chest := Node3D.new()
-	chest.position = Vector3(0.0, 1.45, 0.0)
-	_body.add_child(chest)
+	_figure = GSHumanoidFigure.new()
+	_figure.name = "Figure"
+	_body.add_child(_figure)
+	_figure.build(GSHumanoidLook.stock(0), 1.8)
 	_world = ZzMedievalWorldModel.new()
 	_world.play_builtin_sounds = false
 	_world.flight_parent = root
-	chest.add_child(_world)
+	_world.hand_mounted = true
+	_figure.attachment(&"hand").add_child(_world)
 	root.add_child(_body)
 	_view = ZzMedievalViewModel.new()
 	_view.play_builtin_sounds = false
@@ -117,9 +117,12 @@ func _drive(_item_id: String, _clip: String, t: float, _frame: int) -> void:
 		var op: Array = _ops[_next]
 		for held: ZzMedievalHeld in [_view, _world]:
 			_apply(held.anim, op)
+		if String(op[1]) == "use" and _item not in ["bow", "crossbow"]:
+			_figure.swing(GSHumanoidClips.STAB if _item in ["dagger", "spear"] else GSHumanoidClips.SLASH)
 		_next += 1
 	for held: ZzMedievalHeld in [_view, _world]:
 		held.step(_step)
+	_figure.animate(0.0, _step)
 	for n in root.get_children():
 		if n is ZzProjectileFlight:
 			(n as ZzProjectileFlight).step(_step)

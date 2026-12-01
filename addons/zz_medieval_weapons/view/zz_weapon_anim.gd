@@ -47,6 +47,7 @@ var _net_draw: float = -1.0   ## a watcher's target; negative = this copy is the
 var _inspect_t: float = 0.0
 var _holster_to: float = 0.0
 var _bolt_laid: bool = false
+var _breath_t: float = 0.0     ## seconds of idle breathing; the held weapon rises and settles a little with it
 
 
 func configure(weapon_id: StringName, cfg: Dictionary = {}) -> void:
@@ -244,6 +245,7 @@ func _last_draw() -> float:
 
 
 func advance(dt: float) -> void:
+	_breath_t += dt
 	# Guard blend. A guard is a stance, so it eases rather than snaps.
 	block = move_toward(block, 1.0 if blocking else 0.0, dt * 7.0)
 
@@ -356,6 +358,15 @@ func pose() -> Dictionary:
 		var h := smoothstep(0.0, 1.0, holstered)
 		pos += Vector3(0.12, -0.42, 0.10) * h
 		rot += Vector3(-55.0, 0.0, 25.0) * h
+	# Breathing: a slow rise and settle with a faint sideways drift, so a held weapon is never frozen. It is off while the
+	# weapon is in use (a swing, a guard, a draw, a look-over, a stow) so it never fights a clip.
+	var calm := (1.0 - block) * (1.0 - holstered)
+	if is_swinging() or inspecting or draw > 0.05:
+		calm = 0.0
+	if calm > 0.0:
+		var br := sin(_breath_t * TAU / 3.4)
+		pos += Vector3(0.004 * sin(_breath_t * TAU / 5.1), 0.007 * br, 0.0) * calm
+		rot += Vector3(0.9 * br, 0.6 * sin(_breath_t * TAU / 5.1), 0.4 * br) * calm
 	if _kick > 0.0:
 		# A hit or a loose: back and up, decaying.
 		pos += Vector3(0.0, 0.02, 0.08) * _kick

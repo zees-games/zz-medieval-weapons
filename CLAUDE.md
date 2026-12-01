@@ -14,3 +14,5 @@ Zee's Medieval Weapons: ten historical weapons on gs-weapon, as a Workshop pack 
 ## Visual quality
 
 A visual change (a weapon model, its animation, arms or effects) is done only when a fresh judge says so: follow gs-game's brief, `../gs-game/docs/visual-judge-brief.md` (GPU capture, never llvmpipe; three consecutive zero-defect passes; `--audit` before you report). Your own reading of the sheets never counts.
+
+Run it with `bash tools/visual_judge.sh [--only bow,longsword] [--clips swing,block]` as gamedev (checkout or a `~/wt` worktree). `tools/visual_qa.gd` stages every weapon in `ZzMedievalConfig.IDS` with a first-person view model and a third-person body, drives scripted ops (idle, swing/draw_loose/fire_reload, block, inspect, holster) and renders through gs-game's `gs_game_visual_qa.sh` on a staging GPU box. The `addons/gs_game` link is gitignored and points at `../../gs-game/addons/gs_game`. Post each weapon's audited verdict with `nightly assets verdict zz-medieval-weapons/assets__<id> --file <verdict>` (the file's `asset` field is `zz-medieval-weapons/assets__<id>`) so it feeds the asset score.

@@ -52,3 +52,6 @@ art-src/reference/
 /addons/gs_sim
 /addons/gs_sql
 /addons/gs_game
+/addons/gs_player_char
+/addons/gs_animation
+/addons/gs_player

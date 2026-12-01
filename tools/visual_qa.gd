@@ -84,29 +84,14 @@ func _stage(item: String, clip: String) -> GSResult:
 	return GSResult.success(clip)
 
 
-## A person: legs and torso as one capsule, a head, and the chest node a world model's shoulders hang from.
+## A person: the shared humanoid figure (a real registered body, never a stand-in), and the chest node a world
+## model's shoulders hang from.
 func _make_person() -> void:
 	_body = Node3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.2
-	cap.height = 1.5
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = Color(0.25, 0.3, 0.45)
-	cap.material = bmat
-	var torso := MeshInstance3D.new()
-	torso.mesh = cap
-	torso.position = Vector3(0.0, 0.85, 0.0)
-	_body.add_child(torso)
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.12
-	sphere.height = 0.24
-	var hmat := StandardMaterial3D.new()
-	hmat.albedo_color = ZzMedievalHeld.SKIN
-	sphere.material = hmat
-	var head := MeshInstance3D.new()
-	head.mesh = sphere
-	head.position = Vector3(0.0, 1.72, 0.0)
-	_body.add_child(head)
+	var figure := GSHumanoidFigure.new()
+	figure.name = "Figure"
+	_body.add_child(figure)
+	figure.build(GSHumanoidLook.stock(0), 1.8)
 	var chest := Node3D.new()
 	chest.position = Vector3(0.0, 1.45, 0.0)
 	_body.add_child(chest)

@@ -15,7 +15,7 @@ const STRIKE_AT := 0.45
 ## Keyframes: [t, pos, rot_degrees]. Linear in t, eased between keys.
 const _SLASH_R := [
 	[0.00, Vector3(0, 0, 0), Vector3(0, 0, 0)],
-	[0.32, Vector3(0.20, 0.12, 0.10), Vector3(42, 0, -58)],
+	[0.32, Vector3(0.20, 0.12, -0.04), Vector3(42, 0, -58)],
 	[0.45, Vector3(-0.02, 0.02, -0.12), Vector3(5, 0, 0)],
 	[0.55, Vector3(-0.32, -0.14, -0.30), Vector3(-45, 0, 62)],
 	[0.70, Vector3(-0.36, -0.16, -0.30), Vector3(-50, 0, 68)],
@@ -23,7 +23,7 @@ const _SLASH_R := [
 ]
 const _OVERHEAD := [
 	[0.00, Vector3(0, 0, 0), Vector3(0, 0, 0)],
-	[0.34, Vector3(0.02, 0.30, 0.14), Vector3(92, 0, -4)],
+	[0.34, Vector3(0.02, 0.30, -0.02), Vector3(92, 0, -4)],
 	[0.45, Vector3(0.0, 0.20, -0.05), Vector3(30, 0, 0)],
 	[0.55, Vector3(0, -0.24, -0.38), Vector3(-72, 0, 0)],
 	[0.70, Vector3(0, -0.26, -0.38), Vector3(-76, 0, 0)],
@@ -31,7 +31,7 @@ const _OVERHEAD := [
 ]
 const _THRUST := [
 	[0.00, Vector3(0, 0, 0), Vector3(0, 0, 0)],
-	[0.34, Vector3(0.04, -0.02, 0.28), Vector3(12, 0, -4)],
+	[0.34, Vector3(0.04, -0.02, 0.10), Vector3(12, 0, -4)],
 	[0.45, Vector3(0.02, 0.0, -0.20), Vector3(-6, 0, 0)],
 	[0.55, Vector3(0, 0.03, -0.62), Vector3(-14, 0, 2)],
 	[0.70, Vector3(0, 0.03, -0.64), Vector3(-14, 0, 2)],
@@ -40,7 +40,7 @@ const _THRUST := [
 ## A shield bash: the whole shield shoved at the target.
 const _BASH := [
 	[0.00, Vector3(0, 0, 0), Vector3(0, 0, 0)],
-	[0.32, Vector3(0.10, -0.04, 0.22), Vector3(8, 18, 0)],
+	[0.32, Vector3(0.10, -0.04, 0.08), Vector3(8, 18, 0)],
 	[0.45, Vector3(0.0, 0.0, -0.18), Vector3(-4, 4, 0)],
 	[0.55, Vector3(-0.10, 0.08, -0.52), Vector3(-10, -16, 0)],
 	[0.70, Vector3(-0.10, 0.08, -0.54), Vector3(-10, -16, 0)],
@@ -50,7 +50,7 @@ const _BASH := [
 ## aim, so the hand only jumps back and settles.
 const _KICK := [
 	[0.00, Vector3(0, 0, 0), Vector3(0, 0, 0)],
-	[0.12, Vector3(0.0, 0.01, 0.06), Vector3(5, 0, 0)],
+	[0.12, Vector3(0.0, 0.006, 0.03), Vector3(2.5, 0, 0)],
 	[0.35, Vector3(0.0, 0.0, 0.02), Vector3(1.5, 0, 0)],
 	[1.00, Vector3(0, 0, 0), Vector3(0, 0, 0)],
 ]
@@ -90,14 +90,30 @@ static func sample(style: int, t: float, heft: float = 1.0) -> Dictionary:
 	var a: Array = k[i]
 	var b: Array = k[i + 1]
 	var span := maxf(float(b[0]) - float(a[0]), 0.0001)
-	var f := smoothstep(0.0, 1.0, clampf((t - float(a[0])) / span, 0.0, 1.0))
-	var pos: Vector3 = (a[1] as Vector3).lerp(b[1], f) * heft
-	var rot: Vector3 = (a[2] as Vector3).lerp(b[2], f) * heft
+	var u := clampf((t - float(a[0])) / span, 0.0, 1.0)
+	# Cubic Hermite with finite-difference tangents: the hand keeps its velocity through each key instead of stopping
+	# on it (a per-segment smoothstep stalls at every key, which reads as a pop). The ends rest.
+	var pos: Vector3 = _hermite(k, i, u, 1, span) * heft
+	var rot: Vector3 = _hermite(k, i, u, 2, span) * heft
 	if style == Style.SLASH_L:
 		pos.x = -pos.x
 		rot.z = -rot.z
 		rot.y = -rot.y
 	return {"pos": pos, "rot": rot}
+
+
+static func _hermite(k: Array, i: int, u: float, col: int, span: float) -> Vector3:
+	var p0: Vector3 = k[i][col]
+	var p1: Vector3 = k[i + 1][col]
+	var m0 := Vector3.ZERO
+	var m1 := Vector3.ZERO
+	if i > 0:
+		m0 = (p1 - (k[i - 1][col] as Vector3)) / maxf(float(k[i + 1][0]) - float(k[i - 1][0]), 0.0001) * span
+	if i + 2 < k.size():
+		m1 = ((k[i + 2][col] as Vector3) - p0) / maxf(float(k[i + 2][0]) - float(k[i][0]), 0.0001) * span
+	var u2 := u * u
+	var u3 := u2 * u
+	return (2.0 * u3 - 3.0 * u2 + 1.0) * p0 + (u3 - 2.0 * u2 + u) * m0 + (-2.0 * u3 + 3.0 * u2) * p1 + (u3 - u2) * m1
 
 
 ## Where the blade is, as a signed number: 0 before the wind-up, 1 at the strike. For

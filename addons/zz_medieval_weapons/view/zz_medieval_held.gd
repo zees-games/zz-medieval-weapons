@@ -22,6 +22,12 @@ var show_arms: bool = true
 ## The node hangs from a carrier's hand bone (a figure's hand mount): the weapon sits in that hand as held, the carrier's own
 ## clips move it, and no arms are drawn. The string, nocked arrow and limb flex still follow the anim.
 var hand_mounted: bool = false
+## Draw the first-person arms from gs-player-char (textured, real hands) instead of the pack's procedural ones, when that addon is linked.
+## Only for a view model: the host's [method Node.add_child] puts them at this node.
+var shared_arms: bool = false
+var _shared: ZzMedievalSharedArms = null
+var _shared_for: StringName = &""
+var _dt: float = 0.0
 ## Draw a flying copy of a loosed arrow (see [ZzProjectileFlight]).
 var spawn_flight: bool = true
 var flight_parent: Node = null
@@ -177,13 +183,19 @@ func _process(delta: float) -> void:
 ## would rather not rely on [method Node._process] (the sheet tool steps at a fixed rate).
 func step(dt: float) -> void:
 	anim.advance(dt)
+	_dt = dt
 	apply()
 
 
 func grip_transform() -> Transform3D:
 	if hand_mounted:
 		var hb := Basis.from_euler(_rad(_row.get("hold", Vector3.ZERO)))
-		return Transform3D(hb.scaled(Vector3.ONE * float(_row.get("scale", 1.0))), Vector3.ZERO)
+		# The carrier's mount may be scaled for gun models (a figure's held_scale); these weapons are modelled in metres, so undo it.
+		var mount := 1.0
+		var par := get_parent() as Node3D
+		if par != null and par.is_inside_tree():
+			mount = maxf(par.global_transform.basis.get_scale().x, 0.01)
+		return Transform3D(hb.scaled(Vector3.ONE * float(_row.get("scale", 1.0)) / mount), Vector3.ZERO)
 	var p := anim.pose()
 	var hold: Vector3 = _row.get("hold", Vector3.ZERO)
 	var rest: Vector3 = _row.get("rest", Vector3(0.3, -0.3, -0.5))
@@ -220,6 +232,9 @@ func apply() -> void:
 	var p := anim.pose()
 	var gx := grip_transform()
 	_grip.transform = gx
+	# A stowed weapon leaves the hand: gone from view, not just lowered (the arms too).
+	var stowed := float(p["holstered"]) >= 0.97
+	_grip.visible = not stowed
 	var pull := float(p["string_pull"])
 	var is_missile := _row.has("projectile")
 	if _row.has("string"):
@@ -240,8 +255,30 @@ func apply() -> void:
 				centre = n + axis * plen * 0.5
 			var up := Vector3(0, 0, 1) if absf(axis.y) > 0.9 else Vector3.UP
 			_missile.transform = Transform3D(Basis.looking_at(axis, up), centre)
-	if not hand_mounted:
-		_place_arms(gx, p)
+	if shared_arms and not hand_mounted:
+		_apply_shared(gx, stowed)
+	elif not hand_mounted:
+		_place_arms(gx, p, stowed)
+
+
+## The shared arms reach for the weapon: they hold the grip node, so the weapon's pose is what moves them. The pack's own arms are hidden.
+func _apply_shared(gx: Transform3D, stowed: bool) -> void:
+	if _shared == null:
+		_shared = ZzMedievalSharedArms.new()
+		if not _shared.attach(self):
+			shared_arms = false
+			_shared = null
+			return
+	var off: Variant = _row.get("offhand", Vector3.INF)
+	if _shared_for != weapon_id:
+		_shared_for = weapon_id
+		_shared.hold(weapon_id, _grip, off)
+	_shared.set_visible(not stowed)
+	_shared.tick(_dt)
+	_dt = 0.0
+	for a in _arms:
+		for k in ["upper", "fore", "elbow", "cuff", "hand"]:
+			(a[k] as Node3D).visible = false
 
 
 ## Bends a rigged bow's limbs to [param pull]: each limb bone turns its share of
@@ -285,7 +322,7 @@ static func _span(mi: Node3D, a: Vector3, b: Vector3, along_y: bool) -> void:
 		mi.transform = Transform3D(Basis.looking_at(dn, Vector3.UP if absf(dn.y) < 0.99 else Vector3.RIGHT).scaled_local(Vector3(1, 1, l)), (a + b) * 0.5)
 
 
-func _place_arms(gx: Transform3D, p: Dictionary) -> void:
+func _place_arms(gx: Transform3D, p: Dictionary, stowed: bool = false) -> void:
 	var side := float(_row.get("side", 1))
 	var main_s := Vector3(shoulder.x * side, shoulder.y, shoulder.z)
 	var off_s := Vector3(-shoulder.x * side, shoulder.y, shoulder.z)
@@ -305,7 +342,7 @@ func _place_arms(gx: Transform3D, p: Dictionary) -> void:
 	_arm(_arms[1], off_s, off_hand, -side, off_up, w * smoothstep(0.25, 0.85, float(p["string_pull"])) if _row.has("string") and not _row.has("offhand") else 0.0)
 	for a in _arms:
 		for k in ["upper", "fore", "elbow", "cuff", "hand"]:
-			(a[k] as Node3D).visible = show_arms
+			(a[k] as Node3D).visible = show_arms and not stowed
 
 
 ## Two-bone solve: the elbow falls below and outside the line from shoulder to hand.

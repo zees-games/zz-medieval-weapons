@@ -352,11 +352,11 @@ func pose() -> Dictionary:
 		# Raised toward the eye, turned over one way and back (both faces seen), and tipped to show the head, then lowered.
 		var ph := inspect_phase()
 		var env := smoothstep(0.0, 0.18, ph) * (1.0 - smoothstep(0.82, 1.0, ph))
-		pos += Vector3(-0.10, 0.12, 0.10) * env
+		pos += Vector3(-0.10, 0.10, -0.08) * env
 		rot += Vector3(-24.0 * env + 10.0 * sin(ph * TAU * 2.0) * env, 150.0 * sin(ph * TAU) * env, 14.0 * sin(ph * TAU * 2.0) * env)
 	if holstered > 0.0:
 		var h := smoothstep(0.0, 1.0, holstered)
-		pos += Vector3(0.12, -0.42, 0.10) * h
+		pos += Vector3(0.14, -0.62, 0.16) * h
 		rot += Vector3(-55.0, 0.0, 25.0) * h
 	# Breathing: a slow rise and settle with a faint sideways drift, so a held weapon is never frozen. It is off while the
 	# weapon is in use (a swing, a guard, a draw, a look-over, a stow) so it never fights a clip.
@@ -369,8 +369,8 @@ func pose() -> Dictionary:
 		rot += Vector3(0.9 * br, 0.6 * sin(_breath_t * TAU / 5.1), 0.4 * br) * calm
 	if _kick > 0.0:
 		# A hit or a loose: back and up, decaying.
-		pos += Vector3(0.0, 0.02, 0.08) * _kick
-		rot += Vector3(6.0, 0.0, 0.0) * _kick
+		pos += Vector3(0.0, 0.008, 0.03) * _kick
+		rot += Vector3(2.5, 0.0, 0.0) * _kick
 	return {
 		"pos": pos, "rot": rot, "string_pull": draw, "nock": nocked if is_bow else loaded,
 		"off_string": off_string, "block": block, "inspect": inspect_phase(), "holstered": holstered,

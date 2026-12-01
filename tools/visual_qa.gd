@@ -98,6 +98,7 @@ func _make_person() -> void:
 	_world.play_builtin_sounds = false
 	_world.flight_parent = root
 	_world.hand_mounted = true
+	_world.spawn_flight = false   # one arrow in the air: the view model looses it
 	_figure.attachment(&"hand").add_child(_world)
 	root.add_child(_body)
 	_view = ZzMedievalViewModel.new()

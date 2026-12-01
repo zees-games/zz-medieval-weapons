@@ -195,7 +195,7 @@ func grip_transform() -> Transform3D:
 		var par := get_parent() as Node3D
 		if par != null and par.is_inside_tree():
 			mount = maxf(par.global_transform.basis.get_scale().x, 0.01)
-		return Transform3D(hb.scaled(Vector3.ONE * float(_row.get("scale", 1.0)) / mount), Vector3.ZERO)
+		return Transform3D(hb.scaled(Vector3.ONE * float(_row.get("scale", 1.0)) / mount * 1.6), Vector3.ZERO)   # a chibi figure's hand: a little over life size reads
 	var p := anim.pose()
 	var hold: Vector3 = _row.get("hold", Vector3.ZERO)
 	var rest: Vector3 = _row.get("rest", Vector3(0.3, -0.3, -0.5))
@@ -259,6 +259,11 @@ func apply() -> void:
 		_apply_shared(gx, stowed)
 	elif not hand_mounted:
 		_place_arms(gx, p, stowed)
+	else:
+		# A figure's own arm holds it: the built arm parts (unit-length limbs) must not show.
+		for a in _arms:
+			for k in ["upper", "fore", "elbow", "cuff", "hand"]:
+				(a[k] as Node3D).visible = false
 
 
 ## The shared arms reach for the weapon: they hold the grip node, so the weapon's pose is what moves them. The pack's own arms are hidden.

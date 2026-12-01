@@ -122,12 +122,35 @@ func _drive(_item_id: String, _clip: String, t: float, _frame: int) -> void:
 		if String(op[1]) == "use" and _item not in ["bow", "crossbow"]:
 			_figure.swing(GSHumanoidClips.STAB if _item in ["dagger", "spear"] else GSHumanoidClips.SLASH)
 		_next += 1
+	_body_pose(_clip, t)
 	for held: ZzMedievalHeld in [_view, _world]:
 		held.step(_step)
 	_figure.animate(0.0, _step)
 	for n in root.get_children():
 		if n is ZzProjectileFlight:
 			(n as ZzProjectileFlight).step(_step)
+
+
+## The figure has no block, inspect or holster clip, so the body does what its kit allows: a guard
+## (two-handed hold, flinch on the hit), the weapon turned in the hand, and the weapon put away.
+func _body_pose(clip: String, t: float) -> void:
+	var mount := _figure.attachment(&"hand")
+	var turn := 0.0
+	var away := false
+	var guard := false
+	match clip:
+		"block":
+			guard = t >= 0.2 and t < 1.8
+			if absf(t - 1.0) < _step:
+				_figure.flinch()
+		"inspect":
+			turn = sin(clampf((t - 0.2) / 2.4, 0.0, 1.0) * PI) * TAU * 0.5
+		"holster":
+			away = t >= 0.3 and t < 1.3
+	var ranged := _item in ["bow", "crossbow"]
+	_figure.set_hold(GSHumanoidFigure.Hold.NONE if away else (GSHumanoidFigure.Hold.GUN if (guard or ranged) else GSHumanoidFigure.Hold.MELEE))
+	mount.rotation.x = turn
+	_world.visible = not away
 
 
 func _apply(a: ZzWeaponAnim, op: Array) -> void:

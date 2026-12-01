@@ -103,6 +103,7 @@ func _make_person() -> void:
 	root.add_child(_body)
 	_view = ZzMedievalViewModel.new()
 	_view.play_builtin_sounds = false
+	_view.provide_reflections = true   # the harness world has a flat background: give the steel something to reflect
 	_view.flight_parent = root
 	first_person.add_child(_view)
 	for held: ZzMedievalHeld in [_view, _world]:

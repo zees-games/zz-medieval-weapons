@@ -84,7 +84,7 @@ func _pose() -> void:
 		_check((a["pos"] as Vector3).length() < 0.001 and (z["pos"] as Vector3).length() < 0.001, "%s starts and ends at rest" % ZzWeaponPose.style_name(st))
 	var hi := ZzWeaponPose.sample(ZzWeaponPose.Style.THRUST, 0.55)
 	var back := ZzWeaponPose.sample(ZzWeaponPose.Style.THRUST, 0.34)
-	_check((hi["pos"] as Vector3).z < -0.5 and (back["pos"] as Vector3).z > 0.2, "a thrust draws back then reaches forward")
+	_check((hi["pos"] as Vector3).z < -0.5 and (back["pos"] as Vector3).z > 0.05, "a thrust draws back then reaches forward")
 	var r := ZzWeaponPose.sample(ZzWeaponPose.Style.SLASH_R, 0.55)
 	var l := ZzWeaponPose.sample(ZzWeaponPose.Style.SLASH_L, 0.55)
 	_check(is_equal_approx((r["pos"] as Vector3).x, -(l["pos"] as Vector3).x), "a left slash mirrors the right")

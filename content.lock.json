@@ -7,12 +7,9 @@
 			"id": "gamemann/zz-medieval-weapons",
 			"into": "assets",
 			"kind": "store",
-			"manifest_sha256": "a2c7f4b31b5949e3de3486b9cffd88dd90fa492a0f806b072ab02dfaabc11558",
-			"manifest_sha256_by_origin": {
-				"https://dev.dotgames.org/content": "a59b6459b8ce065ebc4d1cf9dd63a8de73383840a708d6dfcb612f68f1028795"
-			},
+			"manifest_sha256": "3548a9a8f8b3eafbe2fd119605ff02797b56d5803a0c466b17326fbeaa05a304",
 			"optional": false,
-			"version": "0.1.0"
+			"version": "0.1.7"
 		}
 	]
 }

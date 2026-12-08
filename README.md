@@ -249,6 +249,14 @@ The weapon gallery in this README is generated: `tools/gen_readme.sh` renders th
 The models, textures, animations, sounds and maps in this pack are improved automatically and recursively by AI agents. [Nightly](https://github.com/gamemann/nightly) keeps a board of improvement items. Agents pick up an item, make the change, render fresh frames and check them with a visual judge. Judge findings become new items, and the loop repeats until the result is production quality. Improvements ship as new pack versions, and the screenshots in this README are re-shot each time. Some assets are still low quality today.
 <!-- /gen_readme:quality -->
 
+## Status
+
+This repository is still a big work in progress and in active development. A lot already works, but it is not ready for general release or use yet: expect rough edges, crashes and breaking changes. No dates are promised.
+
+- Weapons are added and converted progressively and quality keeps improving; see the quality note above.
+- It is meant for games built on GameSpice (see [gs-bootstrap](https://github.com/gamespice-platform/bootstrap)) and is one part of a very large codebase: many addons and many games, which is a big part of why things take time to finish and polish.
+- Report problems on the [issue tracker](https://github.com/zees-games/zz-medieval-weapons/issues).
+
 ## Credits
 
 Two axes are decimated Sketchfab models; every other model is built by `tools/gen_weapons.py`. Author, URL and change notes are in [CREDITS.md](CREDITS.md). The code is MIT, see [LICENSE](LICENSE).
@@ -266,11 +274,3 @@ Two axes are decimated Sketchfab models; every other model is built by `tools/ge
 | `crossbow` | Crossbow | own work (zz-medieval-weapons) | CC0 1.0 | this repo |
 | `arrow`, `bolt` | Arrow and crossbow bolt | own work (zz-medieval-weapons) | CC0 1.0 | this repo |
 | `dagger` | Dagger | own work (zz-medieval-weapons) | CC0 1.0 | this repo |
-
-## Status: work in progress
-
-This repository is still a big work in progress and in active development. A lot already works, but it is not ready for general release or use yet: expect rough edges, crashes and breaking changes. No dates are promised.
-
-- Weapons are added and converted progressively and quality keeps improving; see the quality note above.
-- It is meant for games built on GameSpice (see [gs-bootstrap](https://github.com/gamespice-platform/bootstrap)) and is one part of a very large codebase: many addons and many games, which is a big part of why things take time to finish and polish.
-- Report problems on the [issue tracker](https://github.com/zees-games/zz-medieval-weapons/issues).

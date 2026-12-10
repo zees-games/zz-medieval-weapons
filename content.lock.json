@@ -2,14 +2,20 @@
 	"format": 1,
 	"mirrors": [],
 	"origin": "https://content.gamespice.net/content",
-	"packs": [
-		{
-			"id": "gamemann/zz-medieval-weapons",
-			"into": "assets",
-			"kind": "store",
-			"manifest_sha256": "3548a9a8f8b3eafbe2fd119605ff02797b56d5803a0c466b17326fbeaa05a304",
-			"optional": false,
-			"version": "0.1.7"
-		}
+	"packs": [],
+	"remove": [
+		"assets/LICENSE",
+		"assets/_imported",
+		"assets/assets",
+		"assets/content.lock.json",
+		"assets/fetch-content.ps1",
+		"assets/fetch-content.sh",
+		"assets/game.conf",
+		"assets/game.sh",
+		"assets/icon.svg.import",
+		"assets/project.godot",
+		"assets/provides.json",
+		"assets/requires.json",
+		"assets/weapons"
 	]
 }

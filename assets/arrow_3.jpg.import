@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bffrh7qxt45s8"
-path="res://.godot/imported/arrow_3.jpg-01773c609daca5c057381adf7165b48f.ctex"
+path.s3tc="res://.godot/imported/arrow_3.jpg-01773c609daca5c057381adf7165b48f.s3tc.ctex"
+path.etc2="res://.godot/imported/arrow_3.jpg-01773c609daca5c057381adf7165b48f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1b344d150ceb0ad296f9513902327ab8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/arrow_3.jpg"
-dest_files=["res://.godot/imported/arrow_3.jpg-01773c609daca5c057381adf7165b48f.ctex"]
+dest_files=["res://.godot/imported/arrow_3.jpg-01773c609daca5c057381adf7165b48f.s3tc.ctex", "res://.godot/imported/arrow_3.jpg-01773c609daca5c057381adf7165b48f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

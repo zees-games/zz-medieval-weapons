@@ -4,7 +4,7 @@ extends "res://examples/selftest/zz_motion_checks.gd"
 ## so a script error that aborts a section cannot report "0 failed" with checks missing.
 ## What it cannot see is how the weapons look: `tools/screenshot.sh`.
 
-const CHECKS := 479
+const CHECKS := 482
 
 
 func _ready() -> void:
@@ -21,6 +21,7 @@ func _ready() -> void:
 	_weapon_art_hook()
 	_model_lookup()
 	_model_upright()
+	_zee_turns()
 	_workshop()
 	_pack_cfg()
 	_packs()
@@ -320,6 +321,24 @@ func _weapon_art_hook() -> void:
 	for a: Resource in art:
 		ids_ok = ids_ok and paths.get(a.get(&"id"), "") == a.get(&"model_path")
 	_check(ids_ok, "every art carries the pack's model for its id")
+	_end()
+
+
+## Zee applies its `orientation()` (+Y onto -Z for melee) on top of the art's rotations; what it draws must still be the pack's hold.
+func _zee_turns() -> void:
+	_begin("rotations net of zee's model_forward turn")
+	var orient := Basis(Vector3.RIGHT, -PI / 2.0)
+	var held := true
+	for id in ZzMedievalConfig.IDS:
+		var deg: Vector3 = ZzMedievalZeeArt.view_placement(id, Vector3.ZERO, orient)["rotation"]
+		var h: Vector3 = ZzMedievalArtTable.row(id).get("hold", Vector3.ZERO)
+		var want := Basis.from_euler(h * (PI / 180.0)) * ZzMedievalArtTable.model_transform(id).basis
+		held = held and (orient * Basis.from_euler(deg * (PI / 180.0))).is_equal_approx(want)
+	_check(held, "every first-person hold survives zee's turn")
+	var shield := orient * ZzMedievalZeeArt.world_basis(&"round_shield", orient)
+	_check((shield * Vector3.BACK).is_equal_approx(Vector3.FORWARD) and (shield * Vector3.UP).is_equal_approx(Vector3.UP), "third person: the shield stands up, front forward")
+	var bow := orient * ZzMedievalZeeArt.world_basis(&"bow", orient)
+	_check((bow * Vector3.UP).is_equal_approx(Vector3.UP) and (bow * Vector3.LEFT).is_equal_approx(Vector3.FORWARD), "third person: the bow stands up, bulge forward")
 	_end()
 
 

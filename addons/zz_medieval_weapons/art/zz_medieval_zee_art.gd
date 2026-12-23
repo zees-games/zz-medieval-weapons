@@ -33,11 +33,12 @@ static func build(dressed: bool = true) -> Array:
 
 		var row := ZzMedievalArtTable.row(id)
 		var model := ZzMedievalArtTable.model_transform(id)
-		# Third person: the same upright-and-gripped correction, for a glb that was not modelled that way.
-		var turned := Basis.from_euler(_radians(row.get("world_turn", Vector3.ZERO))) * model.basis
+		# Zee turns `model_forward` onto -Z before it applies either rotation, so both are written net of that turn.
+		var orient: Basis = art.call(&"orientation")
+		var turned := world_basis(id, orient)
 		art.set(&"world_rotation", turned.get_euler() * (180.0 / PI))
 		art.set(&"world_offset", model.origin * float(rows[id]["world_scale"]))
-		var placed := view_placement(id, art.get(&"view_offset"))
+		var placed := view_placement(id, art.get(&"view_offset"), orient)
 		art.set(&"view_offset", placed["offset"])
 		art.set(&"view_rotation", placed["rotation"])
 		art.set(&"view_scale", placed["scale"])
@@ -50,8 +51,8 @@ static func build(dressed: bool = true) -> Array:
 
 ## Where zee's rig puts the model so it sits in the hand as the pack's own view does: `rotation` (Euler degrees) is the hold turn after the
 ## model's `align`, `offset` is the rest place moved so the model's `grip` lands on it, `scale` the row's. Zee only knows a model's origin,
-## so a glb that was not modelled upright or gripped at its origin is corrected here.
-static func view_placement(id: StringName, default_offset: Vector3 = Vector3.ZERO) -> Dictionary:
+## so a glb that was not modelled upright or gripped at its origin is corrected here. [param orient] is the art's own `orientation()`.
+static func view_placement(id: StringName, default_offset: Vector3 = Vector3.ZERO, orient: Basis = Basis.IDENTITY) -> Dictionary:
 	var row := ZzMedievalArtTable.row(id)
 	var hold_deg: Vector3 = row.get("hold", Vector3.ZERO)
 	var hold := Basis.from_euler(Vector3(deg_to_rad(hold_deg.x), deg_to_rad(hold_deg.y), deg_to_rad(hold_deg.z)))
@@ -61,9 +62,19 @@ static func view_placement(id: StringName, default_offset: Vector3 = Vector3.ZER
 	var rest: Vector3 = row.get("rest", default_offset)
 	return {
 		"offset": rest - hold * grip * scale,
-		"rotation": (hold * model.basis).get_euler() * (180.0 / PI),
+		"rotation": (orient.inverse() * hold * model.basis).get_euler() * (180.0 / PI),
 		"scale": scale,
 	}
+
+
+## The third-person rotation zee stores (it applies [param orient] on top). A weapon is carried point forward like any melee
+## weapon; a row with `world_face` (the shield, the bow) instead stands in that turn of the hand's own frame (-Z forward, +Y up).
+static func world_basis(id: StringName, orient: Basis) -> Basis:
+	var row := ZzMedievalArtTable.row(id)
+	var model := ZzMedievalArtTable.model_transform(id)
+	if row.has("world_face"):
+		return orient.inverse() * Basis.from_euler(_radians(row["world_face"])) * model.basis
+	return model.basis
 
 
 ## id -> {model, motion, world_scale}, the plain-data form zee's `ZeeArtDress` reads; `model` is "" while an id has no glb vendored (a symlinked addon's glbs are outside `res://`: an absolute path, which zee's model cache reads at run time).

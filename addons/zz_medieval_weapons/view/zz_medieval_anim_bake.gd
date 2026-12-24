@@ -1,4 +1,4 @@
-class_name ZzAnimBake
+class_name ZzMedievalAnimBake
 extends RefCounted
 
 ## Samples a weapon's procedural first-person motion into keyframed tracks, from the code the game runs: a real [ZzMedievalHeld] is driven

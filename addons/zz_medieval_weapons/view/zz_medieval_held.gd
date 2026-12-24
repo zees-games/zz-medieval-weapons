@@ -203,7 +203,7 @@ func grip_transform() -> Transform3D:
 	return Transform3D(b, rest + (p["pos"] as Vector3))
 
 
-## The weapon's transform in the aim frame, what the Nightly viewer plays as the `weapon` track ([ZzAnimBake]).
+## The weapon's transform in the aim frame, what the Nightly viewer plays as the `weapon` track ([ZzMedievalAnimBake]).
 func weapon_transform() -> Transform3D:
 	return _grip.transform if _grip != null else Transform3D.IDENTITY
 

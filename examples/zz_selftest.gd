@@ -588,7 +588,7 @@ func _anim_bake() -> void:
 	var total := 0
 	var baked := {}
 	for id in ZzMedievalConfig.IDS:
-		var sc := ZzAnimBake.new().bake(host, id)
+		var sc := ZzMedievalAnimBake.new().bake(host, id)
 		if sc.is_empty():
 			unbuilt.append(String(id))
 			continue
@@ -603,7 +603,7 @@ func _anim_bake() -> void:
 				bad.append("%s/%s" % [id, c.name])
 			if c.name != "idle" and _span(w) < 0.005:
 				flat.append("%s/%s" % [id, c.name])
-		for want: Dictionary in ZzAnimBake.clip_names(id):
+		for want: Dictionary in ZzMedievalAnimBake.clip_names(id):
 			if not names.has(want.name):
 				bad.append("%s missing %s" % [id, want.name])
 		if sc.asset != "zz-medieval-weapons__assets__" + String(id):
@@ -628,7 +628,7 @@ func _anim_bake() -> void:
 	_check(total >= 25, "enough clips baked across the pack (%d)" % total)
 	for pid: StringName in [&"arrow", &"bolt"]:
 		var carrier: Dictionary = baked.get(&"bow" if pid == &"arrow" else &"crossbow", {})
-		var ps := ZzAnimBake.projectile_sidecar(pid, carrier)
+		var ps := ZzMedievalAnimBake.projectile_sidecar(pid, carrier)
 		_check(not ps.is_empty() and ps.asset == "zz-medieval-weapons__assets__" + String(pid), "the %s has its own sidecar from its carrier's clips" % pid)
 	host.queue_free()
 	_end()

@@ -38,6 +38,7 @@ var min_charge: float = 0.3
 var heft: float = 1.0
 
 var _row: Dictionary = {}
+var _kernel: Object = null    ## gs-sim's pose maths for this weapon, or null (see [method _make_kernel])
 var _struck_sent: bool = false
 var _nock_wait: float = 0.0
 var _load_t: float = 0.0
@@ -61,6 +62,7 @@ func configure(weapon_id: StringName, cfg: Dictionary = {}) -> void:
 	load_s = float(cfg.get("reload_ticks", 96)) / rate
 	min_charge = float(cfg.get("min_charge", 0.3))
 	heft = float(_row.get("heft", 1.0))
+	_kernel = _make_kernel()
 	reset()
 
 
@@ -315,7 +317,49 @@ func _finish_load() -> void:
 
 ## The hand's pose now: {pos, rot, string_pull, nock, loaded, off_string, block}. Offsets from
 ## the rest pose in the aim frame; the host adds them to [code]rest[/code] and [code]hold[/code].
+## Computed by gs-sim's [code]GSSimPackPose[/code] when it is there, else by [method pose_script]; the answer is the same.
 func pose() -> Dictionary:
+	if _kernel == null:
+		return pose_script()
+	var is_bow: bool = _row.get("projectile", "") == "arrow"
+	var p := -1.0
+	var off_string := 0.0
+	if is_bow:
+		off_string = _off
+	elif reloading and ZzMedievalArtTable.has_string(id):
+		p = clampf(_load_t / maxf(load_s, 0.01), 0.0, 1.0)
+		off_string = clampf(minf(p, 1.0 - p) * 8.0, 0.0, 1.0)
+	var swinging := is_swinging()
+	var looked := inspect_phase()
+	var at: PackedVector3Array = _kernel.call(&"pose", style, style_t / maxf(style_dur, 0.001), heft, _aim if is_bow else 0.0,
+		p, block, looked if inspecting else -1.0, holstered, swinging or inspecting or draw > 0.05, _breath_t, _kick)
+	return {
+		"pos": at[0], "rot": at[1], "string_pull": draw, "nock": nocked if is_bow else loaded,
+		"off_string": off_string, "block": block, "inspect": looked, "holstered": holstered,
+	}
+
+
+## gs-sim's kernel holding the swings and this weapon's holds, or null: the library lacks it, or this is a subclass whose
+## changes it would skip.
+func _make_kernel() -> Object:
+	if get_script() != ZzWeaponAnim or not ClassDB.class_exists(&"GSSimPackPose"):
+		return null
+	var kernel: Object = ClassDB.instantiate(&"GSSimPackPose")
+	for which: int in range(ZzWeaponPose.Style.SLASH_R, ZzWeaponPose.Style.FIRE + 1):
+		var rows := PackedFloat64Array()
+		for key: Array in ZzWeaponPose.keys(which):
+			var pos: Vector3 = key[1]
+			var rot: Vector3 = key[2]
+			rows.append_array(PackedFloat64Array([float(key[0]), pos.x, pos.y, pos.z, rot.x, rot.y, rot.z]))
+		kernel.call(&"set_swing", which, rows, which == ZzWeaponPose.Style.SLASH_L)
+	var a: Dictionary = _row.get("aim", {})
+	var g: Dictionary = _row.get("block", {"pos": ZzWeaponPose.GUARD_POS, "rot": ZzWeaponPose.GUARD_ROT})
+	kernel.call(&"set_holds", a.get("pos", ZzWeaponPose.AIM_POS), a.get("rot", ZzWeaponPose.AIM_ROT), g["pos"], g["rot"])
+	return kernel
+
+
+## [method pose] in script: the fallback, and what the kernel is checked against.
+func pose_script() -> Dictionary:
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
 	if is_swinging():

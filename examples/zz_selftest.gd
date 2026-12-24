@@ -4,7 +4,7 @@ extends "res://examples/selftest/zz_motion_checks.gd"
 ## so a script error that aborts a section cannot report "0 failed" with checks missing.
 ## What it cannot see is how the weapons look: `tools/screenshot.sh`.
 
-const CHECKS := 482
+const CHECKS := 483
 
 
 func _ready() -> void:
@@ -31,6 +31,7 @@ func _ready() -> void:
 	_bow_anim()
 	_crossbow_anim()
 	_inspect_holster()
+	_pose_kernel()
 	_net()
 	_held()
 	_flight()

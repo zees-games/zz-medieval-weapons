@@ -196,6 +196,37 @@ func _crossbow_anim() -> void:
 	_end()
 
 
+## gs-sim's pose maths and the script's are the same to the bit, for every weapon through every move.
+func _pose_kernel() -> void:
+	_begin("pose kernel")
+	var wrong := 0
+	var native := false
+	for id: StringName in ZzMedievalArtTable.rows():
+		var a := ZzWeaponAnim.new()
+		a.configure(id)
+		native = a._kernel != null
+		for f in 900:
+			match f:
+				60, 130, 200, 270: a.start_use()
+				330: a.set_blocking(true)
+				370: a.set_blocking(false)
+				400: a.hold_draw(true)
+				470: a.loose()
+				480: a.hold_draw(false)
+				490: a.set_reloading(true)
+				610: a.inspect()
+				780: a.holster(true)
+				830: a.holster(false)
+			if f in [65, 340, 500]:
+				a.hit()
+			a.advance(1.0 / 61.0)
+			if a.pose() != a.pose_script():
+				wrong += 1
+	print("  pose kernel: %s" % ("gs-sim" if native else "absent, script only"))
+	_check(wrong == 0, "gs-sim's pose is the script's (%d frames differ)" % wrong)
+	_end()
+
+
 func _inspect_holster() -> void:
 	_begin("inspect and holster")
 	var all_ok := true

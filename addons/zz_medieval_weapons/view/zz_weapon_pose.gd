@@ -77,45 +77,6 @@ static func keys(style: int) -> Array:
 	return []
 
 
-## The swing's offset at phase [param t] (0..1) as {pos: Vector3, rot: Vector3}. A left slash
-## is the right one mirrored: x position flips, and the roll (Z) and yaw (Y) flip with it.
-static func sample(style: int, t: float, heft: float = 1.0) -> Dictionary:
-	var k := keys(style)
-	if k.is_empty():
-		return {"pos": Vector3.ZERO, "rot": Vector3.ZERO}
-	t = clampf(t, 0.0, 1.0)
-	var i := 0
-	while i < k.size() - 2 and t > float(k[i + 1][0]):
-		i += 1
-	var a: Array = k[i]
-	var b: Array = k[i + 1]
-	var span := maxf(float(b[0]) - float(a[0]), 0.0001)
-	var u := clampf((t - float(a[0])) / span, 0.0, 1.0)
-	# Cubic Hermite with finite-difference tangents: the hand keeps its velocity through each key instead of stopping
-	# on it (a per-segment smoothstep stalls at every key, which reads as a pop). The ends rest.
-	var pos: Vector3 = _hermite(k, i, u, 1, span) * heft
-	var rot: Vector3 = _hermite(k, i, u, 2, span) * heft
-	if style == Style.SLASH_L:
-		pos.x = -pos.x
-		rot.z = -rot.z
-		rot.y = -rot.y
-	return {"pos": pos, "rot": rot}
-
-
-static func _hermite(k: Array, i: int, u: float, col: int, span: float) -> Vector3:
-	var p0: Vector3 = k[i][col]
-	var p1: Vector3 = k[i + 1][col]
-	var m0 := Vector3.ZERO
-	var m1 := Vector3.ZERO
-	if i > 0:
-		m0 = (p1 - (k[i - 1][col] as Vector3)) / maxf(float(k[i + 1][0]) - float(k[i - 1][0]), 0.0001) * span
-	if i + 2 < k.size():
-		m1 = ((k[i + 2][col] as Vector3) - p0) / maxf(float(k[i + 2][0]) - float(k[i][0]), 0.0001) * span
-	var u2 := u * u
-	var u3 := u2 * u
-	return (2.0 * u3 - 3.0 * u2 + 1.0) * p0 + (u3 - 2.0 * u2 + u) * m0 + (-2.0 * u3 + 3.0 * u2) * p1 + (u3 - u2) * m1
-
-
 ## Where the blade is, as a signed number: 0 before the wind-up, 1 at the strike. For
 ## deciding when a swing "connects" without caring which style it was.
 static func strike_progress(t: float) -> float:

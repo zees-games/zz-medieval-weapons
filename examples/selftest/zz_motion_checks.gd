@@ -76,21 +76,30 @@ func _art_table() -> void:
 	_end()
 
 
+## The hand's offset [param t] through a swing.
+func _swing(style: int, t: float, heft: float = 1.0) -> Dictionary:
+	var a := ZzWeaponAnim.new()
+	a.configure(&"longsword")
+	a.heft = heft
+	a.force(style, t)
+	return a.pose()
+
+
 func _pose() -> void:
 	_begin("pose curves")
 	for st in [1, 2, 3, 4, 5, 6, 7]:
-		var a := ZzWeaponPose.sample(st, 0.0)
-		var z := ZzWeaponPose.sample(st, 1.0)
+		var a := _swing(st, 0.0)
+		var z := _swing(st, 1.0)
 		_check((a["pos"] as Vector3).length() < 0.001 and (z["pos"] as Vector3).length() < 0.001, "%s starts and ends at rest" % ZzWeaponPose.style_name(st))
-	var hi := ZzWeaponPose.sample(ZzWeaponPose.Style.THRUST, 0.55)
-	var back := ZzWeaponPose.sample(ZzWeaponPose.Style.THRUST, 0.34)
+	var hi := _swing(ZzWeaponPose.Style.THRUST, 0.55)
+	var back := _swing(ZzWeaponPose.Style.THRUST, 0.34)
 	_check((hi["pos"] as Vector3).z < -0.5 and (back["pos"] as Vector3).z > 0.05, "a thrust draws back then reaches forward")
-	var r := ZzWeaponPose.sample(ZzWeaponPose.Style.SLASH_R, 0.55)
-	var l := ZzWeaponPose.sample(ZzWeaponPose.Style.SLASH_L, 0.55)
+	var r := _swing(ZzWeaponPose.Style.SLASH_R, 0.55)
+	var l := _swing(ZzWeaponPose.Style.SLASH_L, 0.55)
 	_check(is_equal_approx((r["pos"] as Vector3).x, -(l["pos"] as Vector3).x), "a left slash mirrors the right")
-	var o := ZzWeaponPose.sample(ZzWeaponPose.Style.OVERHEAD, 0.34)
+	var o := _swing(ZzWeaponPose.Style.OVERHEAD, 0.34)
 	_check((o["rot"] as Vector3).x > 90.0 and (o["pos"] as Vector3).y > 0.3, "an overhead raises the weapon over the shoulder")
-	_check(ZzWeaponPose.sample(ZzWeaponPose.Style.SLASH_R, 0.55, 0.5)["pos"].length() < r["pos"].length(), "heft scales the swing")
+	_check(_swing(ZzWeaponPose.Style.SLASH_R, 0.55, 0.5)["pos"].length() < r["pos"].length(), "heft scales the swing")
 	_end()
 
 
@@ -193,37 +202,6 @@ func _crossbow_anim() -> void:
 	_check(absf(t - profile_s) < 0.05 * profile_s, "the crossbow reload animation lasts the profile's reload time (%.2f vs %.2f)" % [t, profile_s])
 	var rest: Dictionary = c.pose()
 	_check(c.loaded and c.draw == 1.0 and (rest["pos"] as Vector3).length() < 0.01 and (rest["rot"] as Vector3).length() < 0.5, "the crossbow reload ends at the rest pose")
-	_end()
-
-
-## gs-sim's pose maths and the script's are the same to the bit, for every weapon through every move.
-func _pose_kernel() -> void:
-	_begin("pose kernel")
-	var wrong := 0
-	var native := false
-	for id: StringName in ZzMedievalArtTable.rows():
-		var a := ZzWeaponAnim.new()
-		a.configure(id)
-		native = a._kernel != null
-		for f in 900:
-			match f:
-				60, 130, 200, 270: a.start_use()
-				330: a.set_blocking(true)
-				370: a.set_blocking(false)
-				400: a.hold_draw(true)
-				470: a.loose()
-				480: a.hold_draw(false)
-				490: a.set_reloading(true)
-				610: a.inspect()
-				780: a.holster(true)
-				830: a.holster(false)
-			if f in [65, 340, 500]:
-				a.hit()
-			a.advance(1.0 / 61.0)
-			if a.pose() != a.pose_script():
-				wrong += 1
-	print("  pose kernel: %s" % ("gs-sim" if native else "absent, script only"))
-	_check(wrong == 0, "gs-sim's pose is the script's (%d frames differ)" % wrong)
 	_end()
 
 

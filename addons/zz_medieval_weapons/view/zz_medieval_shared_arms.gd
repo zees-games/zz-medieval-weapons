@@ -57,13 +57,3 @@ func hold(id: StringName, grip: Node3D, offhand: Variant) -> void:
 	_grip.set("forward", Vector3.UP)
 	_grip.set("up", Vector3.BACK)
 	arms.call("set_held", _grip)
-
-
-func tick(delta: float) -> void:
-	if arms != null:
-		arms.call("tick", 0.0, delta)
-
-
-func set_visible(on: bool) -> void:
-	if arms != null:
-		arms.visible = on

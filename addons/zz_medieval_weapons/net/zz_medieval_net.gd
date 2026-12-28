@@ -10,6 +10,9 @@ const SEQ_WRAP := 1 << SEQ_BITS
 const DRAW_BITS := 4
 const DRAW_MAX := (1 << DRAW_BITS) - 1
 
+## GameSpice Sim's sending and playing of these fields.
+static var _net: Object = GSNativeHooks.make(&"GSSimWeaponPull", "a swing, guard or draw is not sent")
+
 
 static func specs() -> Array[Dictionary]:
 	return [
@@ -42,8 +45,7 @@ static func dequantise_draw(bits: int) -> float:
 
 
 static func uses_between(previous: int, now: int) -> int:
-	var d := (now - previous) % SEQ_WRAP
-	return d + SEQ_WRAP if d < 0 else d
+	return _net.call(&"uses_between", previous, now) if _net != null else 0  # perf-lint: allow dynamic_call one native sum
 
 
 ## The sending side's bookkeeping: counts uses off an animation so the host does not need a
@@ -66,33 +68,17 @@ class Sender extends RefCounted:
 
 	## Writes the fields onto the replicating object, once a tick on the authority.
 	func pull(anim: ZzWeaponAnim, target: Object) -> void:
-		target.set(&"net_use_seq", seq)
-		target.set(&"net_use_style", style)
-		target.set(&"net_blocking", anim.blocking)
-		target.set(&"net_draw", ZzMedievalNet.quantise_draw(anim.draw))
-		target.set(&"net_reloading", anim.reloading)
+		if ZzMedievalNet._net != null:
+			ZzMedievalNet._net.call(&"medieval", anim, target, seq, style, DRAW_MAX)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Plays what a snapshot says on a watcher's [param anim]. [param previous_seq] is the last
 ## counter this watcher saw; returns the new one, so this keeps no state and one function
 ## serves every player. A burst of uses between snapshots plays once, with the last style.
 static func apply(source: Object, anim: ZzWeaponAnim, previous_seq: int) -> int:
-	if source == null or anim == null:
+	if _net == null:
 		return previous_seq
-	var seq := int(source.get(&"net_use_seq"))
-	var n := uses_between(previous_seq, seq)
-	anim.set_blocking(bool(source.get(&"net_blocking")))
-	anim.set_draw(dequantise_draw(int(source.get(&"net_draw"))))
-	var reloading := bool(source.get(&"net_reloading"))
-	if reloading != anim.reloading:
-		anim.set_reloading(reloading)
-	if n > 0:
-		var st := int(source.get(&"net_use_style"))
-		if st == ZzWeaponPose.Style.LOOSE or st == ZzWeaponPose.Style.FIRE:
-			anim.loose()
-		else:
-			anim.start_use(st)
-	return seq
+	return _net.call(&"medieval_watch", source, anim, previous_seq, DRAW_MAX, ZzWeaponPose.Style.LOOSE, ZzWeaponPose.Style.FIRE)  # perf-lint: allow dynamic_call one native call plays the whole snapshot
 
 
 static func describe(source: Object) -> Dictionary:

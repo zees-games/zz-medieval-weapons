@@ -1,19 +1,11 @@
 # gd-native
 # Baselines only shrink: scripts/<gate> --update lowers or drops entries and refuses to add.
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::_apply_shared::hot_gdscript	16
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::_arm::hot_gdscript	25
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::_flex::hot_gdscript	1
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::_place_arms::hot_gdscript	19
 addons/zz_medieval_weapons/view/zz_medieval_held.gd::_process::hot_gdscript	1
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::_rad::hot_gdscript	1
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::_span::hot_gdscript	10
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::_span_box::hot_gdscript	1
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::apply::hot_gdscript	34
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::flex_skeleton::hot_gdscript	13
+addons/zz_medieval_weapons/view/zz_medieval_held.gd::apply::hot_gdscript	2
 addons/zz_medieval_weapons/view/zz_medieval_held.gd::glove_mesh::hot_gdscript	1
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::grip_transform::hot_gdscript	12
-addons/zz_medieval_weapons/view/zz_medieval_held.gd::step::hot_gdscript	3
+addons/zz_medieval_weapons/view/zz_medieval_held.gd::grip_transform::hot_gdscript	1
+addons/zz_medieval_weapons/view/zz_medieval_held.gd::step::hot_gdscript	2
 addons/zz_medieval_weapons/view/zz_medieval_shared_arms.gd::tick::hot_gdscript	2
 addons/zz_medieval_weapons/view/zz_projectile_flight.gd::_land::hot_gdscript	5
 addons/zz_medieval_weapons/view/zz_projectile_flight.gd::_process::hot_gdscript	1
-addons/zz_medieval_weapons/view/zz_projectile_flight.gd::step::hot_gdscript	20
+addons/zz_medieval_weapons/view/zz_projectile_flight.gd::step::hot_gdscript	2

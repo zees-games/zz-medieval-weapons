@@ -15,9 +15,9 @@ static func instantiate(id: StringName) -> Node3D:
 	var sk := model.find_children("*", "Skeleton3D", true, false)
 	if not sk.is_empty():
 		var skel := sk[0] as Skeleton3D
-		ZzMedievalHeld.flex_skeleton(skel, id, 0.0)
+		ZzMedievalArtTable.bend_limbs(skel, id, 0.0)
 		# A skeleton out of the tree resets its pose on entering it: bend again once it is in the studio.
-		skel.ready.connect(func() -> void: ZzMedievalHeld.flex_skeleton(skel, id, 0.0), CONNECT_DEFERRED)
+		skel.ready.connect(func() -> void: ZzMedievalArtTable.bend_limbs(skel, id, 0.0), CONNECT_DEFERRED)
 	var n := ZzMedievalArtTable.string_point(id, 0.0)
 	for tip in ZzMedievalArtTable.string_tips(id, 0.0):
 		var mi := MeshInstance3D.new()
@@ -29,5 +29,6 @@ static func instantiate(id: StringName) -> Node3D:
 		mat.roughness = 0.75
 		mi.material_override = mat
 		root.add_child(mi)
-		ZzMedievalHeld._span(mi, tip, n, false)
+		var along := (n - tip) as Vector3
+		mi.transform = Transform3D(Basis.looking_at(along.normalized(), Vector3.UP if absf(along.normalized().y) < 0.99 else Vector3.RIGHT).scaled_local(Vector3(1, 1, along.length())), (tip + n) * 0.5)
 	return root

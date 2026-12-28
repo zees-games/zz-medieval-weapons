@@ -38,7 +38,8 @@ var min_charge: float = 0.3
 var heft: float = 1.0
 
 var _row: Dictionary = {}
-var _kernel: Object = null    ## gs-sim's pose maths for this weapon, or null (see [method _make_kernel])
+var _kernel: Object = null    ## gs-sim's pose maths for this weapon (see [method _make_kernel])
+var _x_anim: Object = GSNativeHooks.make(&"GSSimMedievalAnim", "held weapons are not animated")
 var _struck_sent: bool = false
 var _nock_wait: float = 0.0
 var _load_t: float = 0.0
@@ -246,66 +247,11 @@ func _last_draw() -> float:
 	return _prev_draw
 
 
+## Steps every clock (swing, guard, draw, reload, look-over, holster) by [param dt] seconds. gs-sim's
+## [code]GSSimMedievalAnim[/code] does it; the signals go out once the whole step is written.
 func advance(dt: float) -> void:
-	_breath_t += dt
-	# Guard blend. A guard is a stance, so it eases rather than snaps.
-	block = move_toward(block, 1.0 if blocking else 0.0, dt * 7.0)
-
-	if is_swinging():
-		style_t += dt
-		var t := style_t / maxf(style_dur, 0.001)
-		if not _struck_sent and t >= ZzWeaponPose.STRIKE_AT:
-			_struck_sent = true
-			struck.emit(style)
-		if t >= 1.0:
-			style = ZzWeaponPose.Style.NONE
-			style_t = 0.0
-
-	_kick = move_toward(_kick, 0.0, dt * 4.0)
-	holstered = move_toward(holstered, _holster_to, dt / maxf(holster_s, 0.01))
-	if inspecting:
-		_inspect_t += dt
-		if _inspect_t >= inspect_s:
-			inspecting = false
-			_inspect_t = 0.0
-
-	var is_bow: bool = _row.get("projectile", "") == "arrow"
-	if is_bow:
-		_prev_draw = maxf(draw, 0.0) if draw > 0.0 else _prev_draw
-		if _net_draw >= 0.0:
-			draw = move_toward(draw, _net_draw, dt * 6.0)
-		elif drawing:
-			draw = minf(1.0, draw + dt / maxf(draw_s, 0.01))
-			if draw >= 1.0 and not _draw_full_sent:
-				_draw_full_sent = true
-				cue.emit(&"draw_full")
-		else:
-			draw = move_toward(draw, 0.0, dt * 4.0)
-		# The bow comes up with the draw at once, holds through the loose, then settles.
-		var aim_to := smoothstep(0.0, 0.25, draw)
-		_follow = maxf(_follow - dt, 0.0)
-		if aim_to >= _aim:
-			_aim = aim_to
-		elif _follow <= 0.0:
-			_aim = move_toward(_aim, aim_to, dt * 2.2)
-		var off_to := smoothstep(0.0, 0.12, draw) if nocked else 0.0
-		_off = off_to if off_to >= _off else move_toward(_off, off_to, dt * 3.0)
-		if not nocked:
-			_nock_wait -= dt
-			if _nock_wait <= 0.0:
-				nocked = true
-				cue.emit(&"nock")
-	elif ZzMedievalArtTable.has_string(id):
-		if reloading:
-			_load_t += dt
-			if not _bolt_laid and _load_t >= load_s * 0.82:
-				_bolt_laid = true
-				cue.emit(&"bolt_laid")
-			draw = clampf(_load_t / maxf(load_s * 0.8, 0.01), 0.0, 1.0)
-			if _load_t >= load_s:
-				_finish_load()
-		elif loaded:
-			draw = move_toward(draw, 1.0, dt * 3.0)
+	if _x_anim != null:
+		_x_anim.advance(self, dt)  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
 func _finish_load() -> void:
@@ -315,36 +261,20 @@ func _finish_load() -> void:
 	cue.emit(&"reload_done")
 
 
-## The hand's pose now: {pos, rot, string_pull, nock, loaded, off_string, block}. Offsets from
+## The hand's pose now: {pos, rot, string_pull, nock, off_string, block, inspect, holstered}. Offsets from
 ## the rest pose in the aim frame; the host adds them to [code]rest[/code] and [code]hold[/code].
-## Computed by gs-sim's [code]GSSimPackPose[/code] when it is there, else by [method pose_script]; the answer is the same.
+## gs-sim's [code]GSSimMedievalAnim[/code] computes it; empty-handed rest without the library.
 func pose() -> Dictionary:
-	if _kernel == null:
-		return pose_script()
-	var is_bow: bool = _row.get("projectile", "") == "arrow"
-	var p := -1.0
-	var off_string := 0.0
-	if is_bow:
-		off_string = _off
-	elif reloading and ZzMedievalArtTable.has_string(id):
-		p = clampf(_load_t / maxf(load_s, 0.01), 0.0, 1.0)
-		off_string = clampf(minf(p, 1.0 - p) * 8.0, 0.0, 1.0)
-	var swinging := is_swinging()
-	var looked := inspect_phase()
-	var at: PackedVector3Array = _kernel.call(&"pose", style, style_t / maxf(style_dur, 0.001), heft, _aim if is_bow else 0.0,
-		p, block, looked if inspecting else -1.0, holstered, swinging or inspecting or draw > 0.05, _breath_t, _kick)
-	return {
-		"pos": at[0], "rot": at[1], "string_pull": draw, "nock": nocked if is_bow else loaded,
-		"off_string": off_string, "block": block, "inspect": looked, "holstered": holstered,
-	}
+	if _x_anim == null:
+		return {"pos": Vector3.ZERO, "rot": Vector3.ZERO, "string_pull": draw, "nock": loaded, "off_string": 0.0, "block": 0.0, "inspect": 0.0, "holstered": holstered}
+	return _x_anim.pose(self)  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
-## gs-sim's kernel holding the swings and this weapon's holds, or null: the library lacks it, or this is a subclass whose
-## changes it would skip.
+## gs-sim's kernel holding the swings and this weapon's holds, or null without the library.
 func _make_kernel() -> Object:
-	if get_script() != ZzWeaponAnim or not ClassDB.class_exists(&"GSSimPackPose"):
+	var kernel := GSNativeHooks.make(&"GSSimPackPose", "held weapons do not move")
+	if kernel == null:
 		return null
-	var kernel: Object = ClassDB.instantiate(&"GSSimPackPose")
 	for which: int in range(ZzWeaponPose.Style.SLASH_R, ZzWeaponPose.Style.FIRE + 1):
 		var rows := PackedFloat64Array()
 		for key: Array in ZzWeaponPose.keys(which):
@@ -356,69 +286,6 @@ func _make_kernel() -> Object:
 	var g: Dictionary = _row.get("block", {"pos": ZzWeaponPose.GUARD_POS, "rot": ZzWeaponPose.GUARD_ROT})
 	kernel.call(&"set_holds", a.get("pos", ZzWeaponPose.AIM_POS), a.get("rot", ZzWeaponPose.AIM_ROT), g["pos"], g["rot"])
 	return kernel
-
-
-## [method pose] in script: the fallback, and what the kernel is checked against.
-func pose_script() -> Dictionary:
-	var pos := Vector3.ZERO
-	var rot := Vector3.ZERO
-	if is_swinging():
-		var s := ZzWeaponPose.sample(style, style_t / maxf(style_dur, 0.001), heft)
-		pos = s["pos"]
-		rot = s["rot"]
-	var is_bow: bool = _row.get("projectile", "") == "arrow"
-	var off_string := 0.0
-	if is_bow:
-		# The bow is raised to the eye and the arm extended as the string comes back.
-		# The row's `aim` puts the nock at the cheek under the eye at full draw.
-		var a: Dictionary = _row.get("aim", {})
-		pos += (a.get("pos", ZzWeaponPose.AIM_POS) as Vector3) * _aim
-		rot += (a.get("rot", ZzWeaponPose.AIM_ROT) as Vector3) * _aim
-		off_string = _off
-	elif ZzMedievalArtTable.has_string(id):
-		if reloading:
-			# Foot in the stirrup (the stock tips up and toward the body), the string worked back in the middle with a small rock
-			# for each pull of the hand, then the stock levels while the bolt is laid in the groove.
-			var p := clampf(_load_t / maxf(load_s, 0.01), 0.0, 1.0)
-			var up := smoothstep(0.0, 0.14, p) * (1.0 - smoothstep(0.84, 1.0, p))
-			var crank := sin(p * TAU * 3.0) * smoothstep(0.14, 0.3, p) * (1.0 - smoothstep(0.62, 0.8, p))
-			pos += Vector3(0.0, 0.07, 0.12) * up + Vector3(0.0, 0.0, 0.025) * crank
-			rot += Vector3(34, 0, 0) * up + Vector3(0, 0, 5) * crank
-			if p > 0.62:
-				rot += Vector3(-16, 0, 8) * smoothstep(0.62, 0.8, p) * (1.0 - smoothstep(0.84, 1.0, p))   # tilt to lay the bolt
-			off_string = clampf(minf(p, 1.0 - p) * 8.0, 0.0, 1.0)
-	if block > 0.0:
-		var g: Dictionary = _row.get("block", {"pos": ZzWeaponPose.GUARD_POS, "rot": ZzWeaponPose.GUARD_ROT})
-		var w := smoothstep(0.0, 1.0, block)
-		pos = pos.lerp((g["pos"] as Vector3) + pos * 0.25, w)
-		rot = rot.lerp((g["rot"] as Vector3) + rot * 0.25, w)
-	if inspecting:
-		# Raised toward the eye, turned over one way and back (both faces seen), and tipped to show the head, then lowered.
-		var ph := inspect_phase()
-		var env := smoothstep(0.0, 0.18, ph) * (1.0 - smoothstep(0.82, 1.0, ph))
-		pos += Vector3(-0.10, 0.10, -0.08) * env
-		rot += Vector3(-24.0 * env + 10.0 * sin(ph * TAU * 2.0) * env, 150.0 * sin(ph * TAU) * env, 14.0 * sin(ph * TAU * 2.0) * env)
-	if holstered > 0.0:
-		var h := smoothstep(0.0, 1.0, holstered)
-		pos += Vector3(0.14, -0.62, 0.16) * h
-		rot += Vector3(-55.0, 0.0, 25.0) * h
-	# Breathing: a slow rise and settle with a faint sideways drift, so a held weapon is never frozen. It is off while the
-	# weapon is in use (a swing, a guard, a draw, a look-over, a stow) so it never fights a clip.
-	var calm := (1.0 - block) * (1.0 - holstered)
-	if is_swinging() or inspecting or draw > 0.05:
-		calm = 0.0
-	if calm > 0.0:
-		var br := sin(_breath_t * TAU / 3.4)
-		pos += Vector3(0.004 * sin(_breath_t * TAU / 5.1), 0.007 * br, 0.0) * calm
-		rot += Vector3(0.9 * br, 0.6 * sin(_breath_t * TAU / 5.1), 0.4 * br) * calm
-	if _kick > 0.0:
-		# A hit or a loose: back and up, decaying.
-		pos += Vector3(0.0, 0.008, 0.03) * _kick
-		rot += Vector3(2.5, 0.0, 0.0) * _kick
-	return {
-		"pos": pos, "rot": rot, "string_pull": draw, "nock": nocked if is_bow else loaded,
-		"off_string": off_string, "block": block, "inspect": inspect_phase(), "holstered": holstered,
-	}
 
 
 func describe() -> Dictionary:

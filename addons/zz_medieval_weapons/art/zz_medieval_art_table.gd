@@ -124,63 +124,31 @@ static func has(id: StringName) -> bool:
 	return rows().has(id)
 
 
+## gs-sim's string and limb geometry.
+static var _cord: Object = GSNativeHooks.make(&"GSSimMedievalCord", "bow strings and limbs do not move")
+
+
 ## Whether the weapon has a drawn or cocked string.
 static func has_string(id: StringName) -> bool:
 	return row(id).has("string")
 
 
 ## Where the string's centre is at [param pull] (0 = rest/fired, 1 = fully drawn/cocked), in
-## model space.
+## model space. On a flexing bow each half of the string keeps its braced length.
 static func string_point(id: StringName, pull: float) -> Vector3:
-	var s: Dictionary = row(id).get("string", {})
-	if s.is_empty():
-		return Vector3.ZERO
-	if s.has("flex"):
-		# Each half of the string keeps its braced length; the nock sits where both halves reach.
-		var t := string_tips(id, pull)
-		var b := string_tips(id, 0.0)
-		var h := float(s.get("nock_height", 0.0))
-		var lo: Vector3 = t[0]
-		var hi: Vector3 = t[1]
-		var len_lo := absf(h - (b[0] as Vector3).y)
-		var len_hi := absf((b[1] as Vector3).y - h)
-		var reach := minf(sqrt(maxf(len_lo * len_lo - (h - lo.y) * (h - lo.y), 0.0)), sqrt(maxf(len_hi * len_hi - (hi.y - h) * (hi.y - h), 0.0)))
-		return Vector3((lo.x + hi.x) * 0.5, h, hi.z) + (s["axis"] as Vector3) * reach
-	return (s["rest"] as Vector3) + (s["axis"] as Vector3) * float(s["travel"]) * clampf(pull, 0.0, 1.0)
+	return _cord.point(row(id).get("string", {}), pull) if _cord != null else Vector3.ZERO
 
 
-## How far, in degrees, each limb is bent back from the glb's pose at [param pull] (0 for a rigid row).
-static func flex_angle(id: StringName, pull: float) -> float:
-	var f: Dictionary = (row(id).get("string", {}) as Dictionary).get("flex", {})
-	if f.is_empty():
-		return 0.0
-	return lerpf(float(f["braced"]), float(f["drawn"]), clampf(pull, 0.0, 1.0))
-
-
-## The string's two ends at [param pull], model space: the table tips carried through the limb joints by
-## [method flex_angle], the same turns [ZzMedievalHeld] gives the glb's bones.
+## The string's two ends at [param pull], model space: the table tips carried through the limb joints, the same
+## turns [method bend_limbs] gives the glb's bones.
 static func string_tips(id: StringName, pull: float) -> Array:
-	var s: Dictionary = row(id).get("string", {})
-	if s.is_empty():
-		return []
-	var tips: Array = (s["tips"] as Array).duplicate()
-	var f: Dictionary = s.get("flex", {})
-	if f.is_empty():
-		return tips
-	var ang := deg_to_rad(flex_angle(id, pull))
-	var joints: Array = f["joints"]
-	var share: Array = f["share"]
-	for k in tips.size():
-		var p: Vector3 = tips[k]
-		var sg := signf(p.y)
-		# Outermost joint first: each turn carries what lies beyond it, as a bone chain does.
-		for i in range(joints.size() - 1, -1, -1):
-			var j: Vector2 = joints[i]
-			var c := Vector2(j.x, j.y * sg)
-			var q := (Vector2(p.x, p.y) - c).rotated(ang * float(share[i]) * sg) + c
-			p = Vector3(q.x, q.y, p.z)
-		tips[k] = p
-	return tips
+	return _cord.tips(row(id).get("string", {}), pull) if _cord != null else []
+
+
+## Bends a rigged bow's limbs to [param pull].
+static func bend_limbs(skeleton: Skeleton3D, id: StringName, pull: float) -> void:
+	if _cord != null:
+		_cord.bend(skeleton, row(id).get("string", {}), pull)
 
 
 ## The sounds a weapon asks for. A game connects [signal ZzWeaponAnim.cue] to its audio; these

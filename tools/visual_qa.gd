@@ -107,7 +107,7 @@ func _make_person() -> void:
 	_view.flight_parent = root
 	first_person.add_child(_view)
 	for held: ZzMedievalHeld in [_view, _world]:
-		held.set_process(false)
+		held.by_hand = true
 
 
 func _subject(_item_id: String) -> Node3D:

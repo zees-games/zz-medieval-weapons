@@ -141,7 +141,7 @@ func _sheet(id: StringName) -> void:
 		_held.queue_free()
 	_held = ZzMedievalWorldModel.new() if _world else ZzMedievalViewModel.new()
 	_holder.add_child(_held)
-	_held.set_process(false)
+	_held.by_hand = true
 	_held.flight_parent = self
 	var frames := _frames(id)
 	var sheet := Image.create(CELL.x * 4, CELL.y * 2, false, Image.FORMAT_RGBA8)

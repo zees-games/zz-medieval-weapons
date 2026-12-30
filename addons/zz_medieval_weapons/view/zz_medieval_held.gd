@@ -37,6 +37,14 @@ var play_builtin_sounds: bool = true
 
 ## gs-sim's frame of the held weapon: animation, grip, string, limbs, missile and arms.
 var _x_held: Object = GSNativeHooks.make(&"GSSimMedievalHeld", "held weapons are not placed")
+## gs-sim's node that steps this one every drawn frame (`GSSimMedievalFrame`, API 387).
+var _frames: Node = null
+## Whether the host calls [method step] itself; the drawn frames then leave this alone.
+var by_hand: bool = false:
+	set(value):
+		by_hand = value
+		if _frames != null:
+			_frames.set_process(not value)
 var anim := ZzWeaponAnim.new()
 var weapon_id: StringName = &""
 
@@ -57,6 +65,10 @@ var _skin_mat: StandardMaterial3D
 func _ready() -> void:
 	if _grip == null:
 		_make_parts()
+	if _frames == null and ClassDB.class_exists(&"GSSimMedievalFrame"):
+		_frames = ClassDB.class_call_static(&"GSSimMedievalFrame", &"of_held")
+		add_child(_frames)
+		_frames.set_process(not by_hand)
 
 
 func _make_parts() -> void:
@@ -177,12 +189,8 @@ func _line() -> MeshInstance3D:
 	return mi
 
 
-func _process(delta: float) -> void:
-	step(delta)
-
-
-## Advances the animation and re-poses everything. The host calls it from its own tick if it
-## would rather not rely on [method Node._process] (the sheet tool steps at a fixed rate).
+## Advances the animation and re-poses everything. gs-sim does it every drawn frame; with [member by_hand] on, the host
+## calls this itself (the sheet tool steps at a fixed rate).
 func step(dt: float) -> void:
 	if _x_held != null:
 		_x_held.step(self, dt)  # perf-lint: allow dynamic_call optional native class, one call per frame

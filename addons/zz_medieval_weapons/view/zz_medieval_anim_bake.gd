@@ -48,7 +48,7 @@ func bake(host: Node, id: StringName) -> Dictionary:
 		_held.show_arms = false
 		_held.spawn_flight = false
 		_held.play_builtin_sounds = false
-		_held.set_process(false)
+		_held.by_hand = true
 		host.add_child(_held)
 		_held.bind(id)
 		clips.append(_clip(String(c.name), bool(c.loop)))

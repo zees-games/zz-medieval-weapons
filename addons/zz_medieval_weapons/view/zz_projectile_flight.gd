@@ -37,10 +37,12 @@ static func launch(parent: Node, projectile_id: StringName, xf: Transform3D, spe
 var _x_flight: Object = GSNativeHooks.make(&"GSSimMedievalFlight", "a loosed arrow hangs in the air")
 
 
-func _process(delta: float) -> void:
-	step(delta)
+func _ready() -> void:
+	if ClassDB.class_exists(&"GSSimMedievalFrame"):
+		add_child(ClassDB.class_call_static(&"GSSimMedievalFrame", &"of_flight"))
 
 
+## Flies on by [param dt] seconds. gs-sim does it every drawn frame (`GSSimMedievalFrame`, API 387).
 func step(dt: float) -> void:
 	if _x_flight != null:
 		_x_flight.step(self, dt)  # perf-lint: allow dynamic_call optional native class, one call per frame

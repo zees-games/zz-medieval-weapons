@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # What a game must give the weapon view model
 
 The weapon models keep their authored PBR values, metal included (blades, heads and rims are `metallic` near 1). **A fully metallic surface has no diffuse colour: it shows only what it reflects.** With nothing to reflect it renders black, which is why the first conversions scaled metal down (0.6 on the axes, 0.35 on the longsword). The longsword's scaling is gone; the view must provide the reflection instead.

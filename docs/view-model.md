@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # View model, world model and replication
 
 zee-gs-weapons has a rig, a view model and a net codec for guns. This pack has its own minimal, independent version for what a medieval weapon does, because a swing, a raised guard and a drawn string are not a recoil kick. Nothing here depends on or names zee-gs-weapons; the only hard dependency stays gs-core (gs-weapon is already this pack's).

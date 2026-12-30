@@ -269,6 +269,11 @@ The weapon gallery in this README is generated: `tools/gen_readme.sh` renders th
 The models, textures, animations, sounds and maps in this pack are improved automatically and recursively by AI agents. [Nightly](https://github.com/gamemann/nightly) keeps a board of improvement items. Agents pick up an item, make the change, render fresh frames and check them with a visual judge. Judge findings become new items, and the loop repeats until the result is production quality. Improvements ship as new pack versions, and the screenshots in this README are re-shot each time. Some assets are still low quality today.
 <!-- /gen_readme:quality -->
 
+## Documentation
+
+- [`docs/lighting.md`](docs/lighting.md): The weapon models keep their authored PBR values, metal included (blades, heads and rims are metallic near 1).
+- [`docs/view-model.md`](docs/view-model.md): zee-gs-weapons has a rig, a view model and a net codec for guns.
+
 ## Status
 
 - This pack is still a big work in progress and in development. A lot of it works, but it is not ready for general release or use yet.

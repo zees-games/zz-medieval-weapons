@@ -5,7 +5,6 @@ addons/zz_medieval_weapons/view/zz_medieval_held.gd::apply::hot_gdscript	2
 addons/zz_medieval_weapons/view/zz_medieval_held.gd::glove_mesh::hot_gdscript	1
 addons/zz_medieval_weapons/view/zz_medieval_held.gd::grip_transform::hot_gdscript	1
 addons/zz_medieval_weapons/view/zz_medieval_held.gd::step::hot_gdscript	2
-addons/zz_medieval_weapons/view/zz_medieval_shared_arms.gd::tick::hot_gdscript	2
 addons/zz_medieval_weapons/view/zz_projectile_flight.gd::_land::hot_gdscript	5
 addons/zz_medieval_weapons/view/zz_projectile_flight.gd::_process::hot_gdscript	1
 addons/zz_medieval_weapons/view/zz_projectile_flight.gd::step::hot_gdscript	2

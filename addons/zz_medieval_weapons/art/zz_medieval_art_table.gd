@@ -7,6 +7,9 @@ extends RefCounted
 
 const S := ZzWeaponPose.Style
 
+## The immutable grips read by the native view arm fitter.
+static var _grips: Dictionary = rows()
+
 static func rows() -> Dictionary:
 	return {
 		&"longsword": {

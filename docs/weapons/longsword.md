@@ -25,11 +25,7 @@ First-person view.
 
 <table>
 <tr>
-<td align="center"><img src="../media/longsword/attack.gif" width="100%" alt="Longsword: swing"><br>Swing</td>
 <td align="center"><img src="../media/longsword/block.gif" width="100%" alt="Longsword: block"><br>Block</td>
-</tr>
-<tr>
-<td align="center"><img src="../media/longsword/inspect.gif" width="100%" alt="Longsword: inspect"><br>Inspect</td>
 <td align="center"><img src="../media/longsword/holster.gif" width="100%" alt="Longsword: holster"><br>Holster</td>
 </tr>
 </table>
@@ -39,6 +35,5 @@ First-person view.
 <table>
 <tr>
 <td align="center"><img src="../media/longsword/idle.webp" width="100%" alt="Longsword: at the ready"><br>At the ready</td>
-<td align="center"><img src="../media/longsword/close_up.webp" width="100%" alt="Longsword: up close"><br>Up close</td>
 </tr>
 </table>

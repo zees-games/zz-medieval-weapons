@@ -95,6 +95,8 @@ Durations are ticks at 64 Hz. A game overrides keys in `cfg/game/<game>/weapon/<
 
 `./game.sh test` parses every script and runs the pack's suite. `tools/screenshot.sh [weapon ...]` renders each model to `screenshots/`.
 
+The images on the weapon pages come from `tools/media_shot.sh` (first-person frames on a lit map, needs a GPU) and `tools/gen_media.py`.
+
 The weapon table above and the pages in `docs/weapons/` are generated, so edit their sources instead. `tools/gen_readme.sh` renders the studio shots on a GPU box (`tools/readme_shot.sh`, settings in `tools/readme.cfg`) and turns them into `docs/img/*.webp`. `tools/visual_qa_shot.sh` records the clips and `tools/gen_media.py` turns them into the GIFs and screenshots in `docs/media/`. The text and tables come from the profiles and `docs/readme/weapons.yml`; `tools/gen_readme.sh --check` fails when they are out of date.
 
 <!-- gen_readme:quality -->

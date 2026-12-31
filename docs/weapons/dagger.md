@@ -26,8 +26,12 @@ First-person view.
 
 <table>
 <tr>
+<td align="center"><img src="../media/dagger/attack.gif" width="100%" alt="Dagger: swing"><br>Swing</td>
 <td align="center"><img src="../media/dagger/block.gif" width="100%" alt="Dagger: block"><br>Block</td>
+</tr>
+<tr>
 <td align="center"><img src="../media/dagger/inspect.gif" width="100%" alt="Dagger: inspect"><br>Inspect</td>
+<td align="center"><img src="../media/dagger/holster.gif" width="100%" alt="Dagger: holster"><br>Holster</td>
 </tr>
 </table>
 
@@ -35,6 +39,7 @@ First-person view.
 
 <table>
 <tr>
+<td align="center"><img src="../media/dagger/idle.webp" width="100%" alt="Dagger: at the ready"><br>At the ready</td>
 <td align="center"><img src="../media/dagger/close_up.webp" width="100%" alt="Dagger: up close"><br>Up close</td>
 </tr>
 </table>

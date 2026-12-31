@@ -29,9 +29,6 @@ First-person view.
 <table>
 <tr>
 <td align="center"><img src="../media/crossbow/fire_reload.gif" width="100%" alt="Crossbow: fire and reload"><br>Fire and reload</td>
-<td align="center"><img src="../media/crossbow/inspect.gif" width="100%" alt="Crossbow: inspect"><br>Inspect</td>
-</tr>
-<tr>
 <td align="center"><img src="../media/crossbow/holster.gif" width="100%" alt="Crossbow: holster"><br>Holster</td>
 </tr>
 </table>
@@ -41,6 +38,5 @@ First-person view.
 <table>
 <tr>
 <td align="center"><img src="../media/crossbow/idle.webp" width="100%" alt="Crossbow: at the ready"><br>At the ready</td>
-<td align="center"><img src="../media/crossbow/close_up.webp" width="100%" alt="Crossbow: up close"><br>Up close</td>
 </tr>
 </table>

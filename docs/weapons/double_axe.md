@@ -26,11 +26,10 @@ First-person view.
 
 <table>
 <tr>
-<td align="center"><img src="../media/double_axe/attack.gif" width="100%" alt="Double Axe: swing"><br>Swing</td>
 <td align="center"><img src="../media/double_axe/block.gif" width="100%" alt="Double Axe: block"><br>Block</td>
+<td align="center"><img src="../media/double_axe/inspect.gif" width="100%" alt="Double Axe: inspect"><br>Inspect</td>
 </tr>
 <tr>
-<td align="center"><img src="../media/double_axe/inspect.gif" width="100%" alt="Double Axe: inspect"><br>Inspect</td>
 <td align="center"><img src="../media/double_axe/holster.gif" width="100%" alt="Double Axe: holster"><br>Holster</td>
 </tr>
 </table>
@@ -40,5 +39,6 @@ First-person view.
 <table>
 <tr>
 <td align="center"><img src="../media/double_axe/idle.webp" width="100%" alt="Double Axe: at the ready"><br>At the ready</td>
+<td align="center"><img src="../media/double_axe/close_up.webp" width="100%" alt="Double Axe: up close"><br>Up close</td>
 </tr>
 </table>

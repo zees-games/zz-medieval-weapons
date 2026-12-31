@@ -26,11 +26,11 @@ First-person view.
 
 <table>
 <tr>
-<td align="center"><img src="../media/mace/attack.gif" width="100%" alt="Mace: swing"><br>Swing</td>
 <td align="center"><img src="../media/mace/block.gif" width="100%" alt="Mace: block"><br>Block</td>
+<td align="center"><img src="../media/mace/inspect.gif" width="100%" alt="Mace: inspect"><br>Inspect</td>
 </tr>
 <tr>
-<td align="center"><img src="../media/mace/inspect.gif" width="100%" alt="Mace: inspect"><br>Inspect</td>
+<td align="center"><img src="../media/mace/holster.gif" width="100%" alt="Mace: holster"><br>Holster</td>
 </tr>
 </table>
 
@@ -38,6 +38,7 @@ First-person view.
 
 <table>
 <tr>
+<td align="center"><img src="../media/mace/idle.webp" width="100%" alt="Mace: at the ready"><br>At the ready</td>
 <td align="center"><img src="../media/mace/close_up.webp" width="100%" alt="Mace: up close"><br>Up close</td>
 </tr>
 </table>

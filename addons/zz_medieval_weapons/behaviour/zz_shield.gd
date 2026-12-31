@@ -5,11 +5,6 @@ extends "res://addons/zz_medieval_weapons/behaviour/zz_melee.gd"
 ## the game's damage path calls with its own "is blocking" input.
 
 func _use(ctx: GSWeaponContext) -> GSWeaponOutcome:
-	var out := super._use(ctx)
-	if not ctx.replayed:
-		out.add_event({
-			"type": "knockback",
-			"impulse": tune_float(&"knockback", 6.0),
-			"direction": ctx.direction,
-		})
-	return out
+	return GSSimWeaponUse.medieval_use(self, ctx, &"shield")
+
+

@@ -8,22 +8,16 @@ extends RefCounted
 ## way the carrier looks and [param hit_from] the direction the blow arrives FROM (attacker
 ## minus carrier), both horizontal enough that only yaw matters.
 static func reduced(def: GSWeaponDef, damage: float, facing: Vector3, hit_from: Vector3, blocking: bool) -> float:
-	if not blocking or def == null or not covers(def, facing, hit_from):
-		return damage
-	var keep := 1.0 - clampf(def.param_float(&"block_reduction", 0.0), 0.0, 1.0)
-	return damage * keep
+	return GSSimWeaponUse.shield_reduced(def, damage, facing, hit_from, blocking)
 
 
 ## Whether [param hit_from] is inside the shield's arc in front of [param facing].
 static func covers(def: GSWeaponDef, facing: Vector3, hit_from: Vector3) -> bool:
-	var f := Vector3(facing.x, 0.0, facing.z)
-	var h := Vector3(hit_from.x, 0.0, hit_from.z)
-	if f.length_squared() < 0.0001 or h.length_squared() < 0.0001:
-		return false
-	var half := def.param_float(&"block_arc_degrees", 120.0) * 0.5
-	return rad_to_deg(f.angle_to(h)) <= half
+	return GSSimWeaponUse.shield_covers(def, facing, hit_from)
 
 
 ## Stamina the block costs for [param stopped] points of damage.
 static func stamina_cost(def: GSWeaponDef, stopped: float) -> float:
-	return stopped * def.param_float(&"block_stamina_per_damage", 0.0)
+	return GSSimWeaponUse.shield_cost(def, stopped)
+
+

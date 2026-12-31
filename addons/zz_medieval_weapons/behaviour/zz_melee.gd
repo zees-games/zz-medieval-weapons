@@ -5,8 +5,6 @@ extends GSWeaponMelee
 ## pool reads the event (type "stamina", "cost").
 
 func _use(ctx: GSWeaponContext) -> GSWeaponOutcome:
-	var out := super._use(ctx)
-	var cost := tune_float(&"stamina_cost", 0.0)
-	if cost > 0.0 and not ctx.replayed:
-		out.add_event({"type": "stamina", "cost": cost})
-	return out
+	return GSSimWeaponUse.medieval_use(self, ctx, &"melee")
+
+

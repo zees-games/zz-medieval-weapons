@@ -20,10 +20,6 @@ const SILENT: Array[StringName] = [&"guard_up", &"draw_relax", &"nock", &"inspec
 
 
 static func stream_for(cue: StringName, weapon_id: StringName = &"") -> AudioStream:
-	var sound: StringName = CUES.get(cue, &"")
-	if sound == &"" and String(cue).begins_with("hit_"):
-		sound = &"impact"
-	# A bow or crossbow "draw" is the string, not a blade leaving a sheath.
-	if cue == &"draw" and weapon_id in [&"bow", &"crossbow"]:
-		sound = &"bow_draw" if weapon_id == &"bow" else &"crossbow_load"
-	return GSWeaponSound.pick(sound, randi()) if sound != &"" else null
+	return ClassDB.class_call_static(&"GSSimMedievalHeld", &"stream_for", cue, weapon_id) as AudioStream
+
+

@@ -33,7 +33,7 @@ static func launch(parent: Node, projectile_id: StringName, xf: Transform3D, spe
 	return f
 
 
-## gs-sim's flight: gravity, the ray ahead and the turn into the path; [method _land] is its hit.
+## gs-sim's flight: gravity, the ray ahead and the turn into the path and the landing burst.
 var _x_flight: Object = GSNativeHooks.make(&"GSSimMedievalFlight", "a loosed arrow hangs in the air")
 
 
@@ -46,11 +46,3 @@ func _ready() -> void:
 func step(dt: float) -> void:
 	if _x_flight != null:
 		_x_flight.step(self, dt)  # perf-lint: allow dynamic_call optional native class, one call per frame
-
-
-func _land(point: Vector3, normal: Vector3, collider: Object) -> void:
-	stuck = true
-	_age = 0.0
-	global_position = point
-	ZzMedievalImpacts.burst(get_parent(), point, normal, surface)
-	landed.emit(point, normal, collider)

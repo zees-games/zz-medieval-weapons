@@ -163,10 +163,13 @@ func bind(id: StringName, cfg: Dictionary = {}) -> void:
 	if _row.has("projectile"):
 		_missile = ZzMedievalModels.projectile(StringName(_row["projectile"]))
 		_grip.add_child(_missile)
-	if not anim.loosed.is_connected(_on_loosed):
-		anim.loosed.connect(_on_loosed)
-	if not anim.cue.is_connected(_on_cue):
-		anim.cue.connect(_on_cue)
+	if _x_held != null:
+		var loose := Callable(_x_held, &"loosed").bind(self)
+		var cue := Callable(_x_held, &"cue").bind(self)
+		if not anim.loosed.is_connected(loose):
+			anim.loosed.connect(loose)
+		if not anim.cue.is_connected(cue):
+			anim.cue.connect(cue)
 	apply()
 
 
@@ -237,37 +240,6 @@ func _take_shared() -> bool:
 	_shared_for = weapon_id
 	_shared.hold(weapon_id, _grip, _row.get("offhand", Vector3.INF))
 	return true
-
-
-func _on_cue(cue: StringName) -> void:
-	if not play_builtin_sounds or not is_inside_tree():
-		return
-	var stream := ZzMedievalSound.stream_for(cue, weapon_id)
-	if stream == null:
-		return
-	if _voice == null:
-		_voice = AudioStreamPlayer3D.new()
-		_voice.unit_size = 6.0
-		_voice.max_distance = 60.0
-		add_child(_voice)
-	_voice.stream = stream
-	_voice.pitch_scale = randf_range(0.95, 1.05)
-	_voice.play()
-
-
-func _on_loosed(charge: float) -> void:
-	var xf := global_transform
-	if _missile != null and is_inside_tree():
-		xf = _missile.global_transform
-		xf.basis = global_transform.basis   # flies where the carrier looks, from the string
-	projectile_loosed.emit(xf, charge)
-	if spawn_flight and is_inside_tree() and _row.has("projectile"):
-		var speed_hi := float(_cfg.get("speed", 60.0))
-		var speed_lo := float(_cfg.get("min_speed", 20.0))
-		var parent := flight_parent if flight_parent != null else get_tree().current_scene
-		if parent != null:
-			var f := ZzProjectileFlight.launch(parent, StringName(_row["projectile"]), xf, lerpf(speed_lo, speed_hi, charge), float(_cfg.get("gravity_scale", 1.0)))
-			f.mask = flight_mask
 
 
 var flight_mask: int = 1

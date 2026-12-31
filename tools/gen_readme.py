@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the generated parts of README.md and the per-weapon pages from the pack's own data (run by tools/gen_readme.sh).
 
-Numbers come from the weapon profiles (cfg/addons/<pack>/weapon/**/<id>.yml, the defaults a server overrides) and,
+Numbers come from the weapon profiles (cfg/addon/<pack>/weapon/**/<id>.yml, the defaults a server overrides) and,
 for anything a profile leaves out, from the Workshop defs (weapons/<id>.tres). Words come from
 docs/readme/weapons.yml (class and a short description per weapon). Nothing here is typed by hand twice.
 
@@ -107,12 +107,12 @@ def read_tres(path):
     return out
 
 
-# ---- the profile (cfg/addons/<pack>/weapon/.../<id>.yml) ----
+# ---- the profile (cfg/addon/<pack>/weapon/.../<id>.yml) ----
 
 def find_profile(wid, prefix):
     short = wid[len(prefix):] if prefix and wid.startswith(prefix) else wid
     for name in (wid, short):
-        for p in sorted(glob.glob(os.path.join(ROOT, "cfg/addons/*/weapon/**/%s.yml" % name), recursive=True)):
+        for p in sorted(glob.glob(os.path.join(ROOT, "cfg/addon/*/weapon/**/%s.yml" % name), recursive=True)):
             if "/upgrades/" not in p:
                 return p
     return None

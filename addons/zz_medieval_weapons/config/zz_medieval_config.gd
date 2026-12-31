@@ -10,7 +10,7 @@ const ADDON := "zz_medieval_weapons"
 const TICK_RATE := 64
 
 ## Where the old one-file-per-pack ymls (`<id>: key: v`) are read; they sit below the profiles.
-static var fallback_dir: String = "res://cfg/addons/zz_medieval_weapons"
+static var fallback_dir: String = "res://cfg/addon/zz_medieval_weapons"
 ## The game id for the game tier (`cfg/game/<game>/weapon`); empty skips it.
 static var game: String = ""
 ## A mounted pack's `cfg` root (`GSCloudMounter.cfg_root_of`), the weakest root when [method profile_set] gets none.
@@ -238,7 +238,7 @@ static func _scalar(v: Variant) -> String:
 ## Where the shipped yml for [param id] lives under [param root]: the folder form when the
 ## weapon has a folder (for its upgrades), else the flat file.
 static func profile_path(id: StringName, root: String = "res://cfg") -> String:
-	var base := root.path_join("addons").path_join(ADDON).path_join("weapon")
+	var base := root.path_join("addon").path_join(ADDON).path_join("weapon")
 	if DirAccess.dir_exists_absolute(base.path_join(String(id))):
 		return base.path_join(String(id)).path_join("%s.yml" % id)
 	return base.path_join("%s.yml" % id)

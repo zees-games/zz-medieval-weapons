@@ -63,6 +63,6 @@ static func spawn_entries() -> Array[Dictionary]:
 				"def": "res://weapons/%s.tres" % key,
 				"model": ROOT + "art/zz_medieval_models.gd",
 			},
-			"cfg_hint": "cfg/addons/zz_medieval_weapons/weapon/%s.yml" % key,
+			"cfg_hint": "cfg/addon/zz_medieval_weapons/weapon/%s.yml" % key,
 		})
 	return out

@@ -81,7 +81,7 @@ The pack also draws the weapons: a first-person view with arms, a world model, s
 
 ## Settings
 
-Every number is in a weapon profile, `cfg/addons/zz_medieval_weapons/weapon/<id>.yml`. Common keys (`name`, `slot`, `deploy_ticks`, `holster_ticks`, `reserve`, `magazine`, `reload_ticks`, `use_interval_ticks`, `min_charge`) are at the top; this pack's keys are under `extra:`.
+Every number is in a weapon profile, `cfg/addon/zz_medieval_weapons/weapon/<id>.yml`. Common keys (`name`, `slot`, `deploy_ticks`, `holster_ticks`, `reserve`, `magazine`, `reload_ticks`, `use_interval_ticks`, `min_charge`) are at the top; this pack's keys are under `extra:`.
 
 | Keys | Weapons | Meaning |
 | --- | --- | --- |

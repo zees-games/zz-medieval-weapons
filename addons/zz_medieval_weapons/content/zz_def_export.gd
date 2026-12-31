@@ -36,9 +36,9 @@ static func provides(defs: Array[GSWeaponDef]) -> Dictionary:
 
 static func export_to(root: String) -> GSResult:
 	var defs := ZzMedievalPack.weapons()
-	for sub in ["weapons", "cfg/addons/zz_medieval_weapons/weapon"]:
+	for sub in ["weapons", "cfg/addon/zz_medieval_weapons/weapon"]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(root.path_join(sub)))
-	var cfg := _copy_cfg(root, "addons/zz_medieval_weapons/weapon")
+	var cfg := _copy_cfg(root, "addon/zz_medieval_weapons/weapon")
 	if not cfg.ok:
 		return cfg
 	for def in defs:
@@ -59,7 +59,7 @@ static func export_to(root: String) -> GSResult:
 	return GSResult.success(defs.size())
 
 
-## Copies the shipped `cfg/addons/<addon>/weapon` tree (upgrades included) under [param root] when it is not the project's own.
+## Copies the shipped `cfg/addon/<addon>/weapon` tree (upgrades included) under [param root] when it is not the project's own.
 static func _copy_cfg(root: String, rel: String) -> GSResult:
 	var from := "res://cfg".path_join(rel)
 	var to := root.path_join("cfg").path_join(rel)

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Regenerate the README's weapon gallery: studio renders of every weapon (on a GPU box) and the stat tables.
+# Regenerate the README's weapon table and docs/weapons/*.md: studio renders (on a GPU box) and the stat tables.
+# The pages' GIFs and screenshots come from the visual QA clips through tools/gen_media.py.
 #
-#   tools/gen_readme.sh                  capture every weapon, convert, rewrite README.md
+#   tools/gen_readme.sh                  capture every weapon, convert, rewrite README.md and the pages
 #   tools/gen_readme.sh --ids a,b        recapture only these, then rewrite README.md
-#   tools/gen_readme.sh --text           no capture: rewrite README.md from the data only (after a tuning change)
-#   tools/gen_readme.sh --check          exit 1 if README.md is out of date with the data (CI)
+#   tools/gen_readme.sh --text           no capture: rewrite them from the data only (after a tuning change)
+#   tools/gen_readme.sh --check          exit 1 if they are out of date with the data (CI)
 #
 # The capture is tools/readme_shot.sh (tools/readme_shot.tscn, settings in tools/readme.cfg). It must render on a
 # real GPU, never llvmpipe or --headless, so it goes through `heavy`, which hands tools/*_shot.sh to a GPU box

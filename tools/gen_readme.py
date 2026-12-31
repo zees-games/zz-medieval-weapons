@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Write the generated parts of README.md from the pack's own data (run by tools/gen_readme.sh).
+"""Write the generated parts of README.md and the per-weapon pages from the pack's own data (run by tools/gen_readme.sh).
 
 Numbers come from the weapon profiles (cfg/addons/<pack>/weapon/**/<id>.yml, the defaults a server overrides) and,
 for anything a profile leaves out, from the Workshop defs (weapons/<id>.tres). Words come from
 docs/readme/weapons.yml (class and a short description per weapon). Nothing here is typed by hand twice.
 
-Two regions of README.md are replaced, each between its markers (added if missing):
-  <!-- gen_readme:summary -->  ... <!-- /gen_readme:summary -->   the lineup table (thumbnail, name, class, damage, rate)
-  <!-- gen_readme:weapons -->  ... <!-- /gen_readme:weapons -->   one section per weapon: hero shot, description, stats
-Everything else in README.md (pitch, usage, credits) is left exactly as written.
+Generated, never edited by hand:
+  docs/weapons/<id>.md   one page per weapon: back link, hero render, description, stats, screenshots and GIFs
+  README.md, each region between its markers (added if missing):
+    <!-- gen_readme:toc -->      table of contents: the README's sections and every docs page
+    <!-- gen_readme:summary -->  the lineup table (thumbnail, name, class, damage, rate), linking the weapon pages
+    <!-- gen_readme:quality -->  the quality note
+Everything else in README.md (pitch, usage, credits) is left exactly as written. The screenshots and GIFs on a page
+are whatever tools/gen_media.py put in docs/media/<id>/.
 
-  tools/gen_readme.py [--check]     --check: exit 1 if README.md is out of date (for CI), write nothing
+  tools/gen_readme.py [--check]     --check: exit 1 if README.md or a weapon page is out of date (for CI), write nothing
 """
 import glob
 import os
@@ -22,6 +26,12 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_DIR = "docs/img"
+MEDIA_DIR = "docs/media"
+PAGE_DIR = "docs/weapons"
+BACK = '<p align="right"><a href="../../README.md">← Back to README</a></p>'
+STILLS = (("idle", "At the ready"), ("close_up", "Up close"))
+CLIPS = (("attack", "Swing"), ("draw_loose", "Draw and loose"), ("fire_reload", "Fire and reload"), ("block", "Block"),
+         ("inspect", "Inspect"), ("holster", "Holster"))
 
 
 def raw_base():
@@ -315,55 +325,105 @@ def load_words():
 
 
 def anchor(name):
-    return re.sub(r"[^a-z0-9 -]", "", name.lower()).replace(" ", "-")
+    """GitHub's heading anchor."""
+    return re.sub(r"[^a-z0-9 _-]", "", name.lower()).replace(" ", "-")
+
+
+def weapon_class(s, w):
+    return w.get("class") or str(s["menu"].get("category", s["kind"])).capitalize()
+
+
+def exists(rel):
+    return os.path.exists(os.path.join(ROOT, rel))
+
+
+def render_page(s, w):
+    """The whole of docs/weapons/<id>.md. Links are relative: the page is only read on GitHub."""
+    wid, name = s["id"], s["name"]
+    out = [BACK, "", "## %s" % name, ""]
+    if exists("%s/%s.webp" % (IMG_DIR, wid)):
+        out += ['<img src="../img/%s.webp" width="100%%" alt="%s, studio render">' % (wid, name), ""]
+    desc = (w.get("blurb") or "").strip()
+    out += ["**%s** `%s`%s" % (weapon_class(s, w), wid, (". " + desc) if desc else ""), ""]
+    out += ["### Specifications", "", "| Default | |", "| --- | --- |"]
+    out += ["| %s | %s |" % row for row in s["rows"]]
+    out.append("")
+    if s["rate"]:
+        out += ["*%s*" % RATE_NOTE, ""]
+    clips = [(c, label) for c, label in CLIPS if exists("%s/%s/%s.gif" % (MEDIA_DIR, wid, c))]
+    if clips:
+        out += ["### In action", "", "First-person view.", ""]
+        out += _grid([(label, "../media/%s/%s.gif" % (wid, c)) for c, label in clips], name, 2)
+    stills = [(c, label) for c, label in STILLS if exists("%s/%s/%s.webp" % (MEDIA_DIR, wid, c))]
+    if stills:
+        out += ["### Screenshots", ""]
+        out += _grid([(label, "../media/%s/%s.webp" % (wid, c)) for c, label in stills], name, len(stills))
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
+def _grid(items, name, columns):
+    out = ["<table>"]
+    for i in range(0, len(items), columns):
+        out.append("<tr>")
+        for label, src in items[i:i + columns]:
+            out.append('<td align="center"><img src="%s" width="100%%" alt="%s: %s"><br>%s</td>' % (src, name, label.lower(), label))
+        out.append("</tr>")
+    out += ["</table>", ""]
+    return out
 
 
 def render(words, base):
+    """(summary region, {page path: text})."""
     prefix = words.get("id_prefix", "")
     ids = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(ROOT, "weapons/*.tres")))
     order = words.get("order") or []
     ids = [i for i in order if i in ids] + [i for i in ids if i not in order]
     info = words.get("weapons") or {}
     all_stats = [stats(i, prefix) for i in ids]
-    missing = [i for i in ids if not os.path.exists(os.path.join(ROOT, IMG_DIR, i + ".webp"))]
+    missing = [i for i in ids if not exists("%s/%s.webp" % (IMG_DIR, i))]
     unexpected = [i for i in missing if i not in (words.get("no_image") or [])]
     if unexpected:
         print("gen_readme: no image yet for %s" % ", ".join(unexpected), file=sys.stderr)
 
-    summary = ["| | Weapon | Class | Damage | Fire rate |", "| --- | --- | --- | --- | --- |"]
+    summary = ["## Weapons", "", "Each weapon has its own page with full specifications, screenshots and animations.", "",
+               "| | Weapon | Class | Damage | Fire rate |", "| --- | --- | --- | --- | --- |"]
+    pages = {}
     for s in all_stats:
         w = info.get(s["id"], {})
-        cls = w.get("class") or str(s["menu"].get("category", s["kind"])).capitalize()
         d = s["damage"]
         dmg = (fmt(d) + (" x %d" % s["pellets"] if s["pellets"] and s["pellets"] > 1 else "")) if d else "-"
         if s["kind"] == "thrown" and d:
             dmg += " splash"
-        rate = s["rate"] or "-"
-        thumb = '<a href="#%s"><img src="%s%s/%s_thumb.webp" width="160" alt="%s"></a>' % (
-            anchor(s["name"]), base, IMG_DIR, s["id"], s["name"]) if s["id"] not in missing else ""
-        summary.append('| %s | [%s](#%s) | %s | %s | %s |' % (thumb, s["name"], anchor(s["name"]), cls, dmg, rate))
+        page = "%s/%s.md" % (PAGE_DIR, s["id"])
+        thumb = '<a href="%s"><img src="%s%s/%s_thumb.webp" width="160" alt="%s"></a>' % (
+            page, base, IMG_DIR, s["id"], s["name"]) if s["id"] not in missing else ""
+        summary.append('| %s | [%s](%s) | %s | %s | %s |' % (thumb, s["name"], page, weapon_class(s, w), dmg, s["rate"] or "-"))
+        pages[page] = render_page(s, w)
+    return "\n".join(summary) + "\n\n*%s*\n" % RATE_NOTE, pages
 
-    body = []
-    for s in all_stats:
-        w = info.get(s["id"], {})
-        cls = w.get("class") or str(s["menu"].get("category", s["kind"])).capitalize()
-        body.append("### %s" % s["name"])
-        body.append("")
-        if s["id"] not in missing:
-            body.append('<img src="%s%s/%s.webp" width="1280" alt="%s, studio render">' % (base, IMG_DIR, s["id"], s["name"]))
-            body.append("")
-        desc = (w.get("blurb") or "").strip()
-        body.append("**%s** `%s`%s" % (cls, s["id"], (". " + desc) if desc else ""))
-        body.append("")
-        body.append("| Default | |")
-        body.append("| --- | --- |")
-        for label, value in s["rows"]:
-            body.append("| %s | %s |" % (label, value))
-        body.append("")
-        if s["rate"]:
-            body.append("*%s*" % RATE_NOTE)
-            body.append("")
-    return "\n".join(summary) + "\n\n*%s*\n" % RATE_NOTE, "\n".join(body)
+
+def doc_title(path):
+    """A hand-written docs page's title: its first heading."""
+    for line in open(path, encoding="utf-8"):
+        if line.startswith("#"):
+            return line.lstrip("#").strip()
+    return os.path.basename(path)[:-3]
+
+
+def render_toc(text, pages):
+    out = ["**Contents**", ""]
+    for line in text.split("\n"):
+        m = re.match(r"^## (.+)$", line)
+        if m:
+            out.append("- [%s](#%s)" % (m.group(1), anchor(m.group(1))))
+    links = []
+    for page in pages:
+        name = re.search(r"^## (.+)$", pages[page], re.M).group(1)
+        links.append("[%s](%s)" % (name, page))
+    out.append("- Weapon pages: %s" % ", ".join(links))
+    for path in sorted(glob.glob(os.path.join(ROOT, "docs/*.md"))):
+        out.append("- [%s](docs/%s)" % (doc_title(path), os.path.basename(path)))
+    return "\n".join(out)
 
 
 def splice(text, tag, content, before=None):
@@ -381,11 +441,12 @@ def main():
     check = "--check" in sys.argv
     words = load_words()
     base = raw_base()
-    summary, body = render(words, base)
+    summary, pages = render(words, base)
     path = os.path.join(ROOT, "README.md")
     old = open(path, encoding="utf-8").read()
-    new = splice(old, "summary", summary, before=words.get("summary_before", "## Using it"))
-    new = splice(new, "weapons", "## The weapons\n\n" + body, before=words.get("weapons_before", "## Credits"))
+    # The inline weapon sections of the older layout are replaced by the pages.
+    new = re.sub(r"<!-- gen_readme:weapons -->.*?<!-- /gen_readme:weapons -->\n*", "", old, flags=re.S)
+    new = splice(new, "summary", summary, before=words.get("summary_before", "## Using it"))
     if check and "<!-- gen_readme:quality -->" not in old:
         print("gen_readme: README.md has no '%s' section; run tools/gen_readme.sh --text" % QUALITY_HEADING, file=sys.stderr)
         sys.exit(1)
@@ -397,16 +458,27 @@ def main():
             print("gen_readme: README.md starts with an H1 (%s); remove it" % first, file=sys.stderr)
             sys.exit(1)
         new = new.split("\n", 1)[1].lstrip("\n")
+    new = splice(new, "toc", render_toc(new, pages), before=words.get("toc_before", "### In GameSpice"))
+    outputs = dict(pages, **{"README.md": new})
+    stale = [os.path.relpath(f, ROOT) for f in sorted(glob.glob(os.path.join(ROOT, PAGE_DIR, "*.md")))
+             if os.path.relpath(f, ROOT) not in pages]
+    changed = []
+    for rel, text in outputs.items():
+        full = os.path.join(ROOT, rel)
+        if not os.path.exists(full) or open(full, encoding="utf-8").read() != text:
+            changed.append(rel)
     if check:
-        if new != old:
-            print("gen_readme: README.md is out of date; run tools/gen_readme.sh --text", file=sys.stderr)
+        if changed or stale:
+            print("gen_readme: out of date: %s; run tools/gen_readme.sh --text" % ", ".join(changed + stale), file=sys.stderr)
             sys.exit(1)
         return
-    if new != old:
-        open(path, "w", encoding="utf-8").write(new)
-        print("gen_readme: wrote README.md")
-    else:
-        print("gen_readme: README.md already up to date")
+    os.makedirs(os.path.join(ROOT, PAGE_DIR), exist_ok=True)
+    for rel in changed:
+        with open(os.path.join(ROOT, rel), "w", encoding="utf-8") as f:
+            f.write(outputs[rel])
+    for rel in stale:
+        os.remove(os.path.join(ROOT, rel))
+    print("gen_readme: wrote %d file(s), removed %d" % (len(changed), len(stale)))
 
 
 if __name__ == "__main__":

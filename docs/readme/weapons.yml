@@ -1,9 +1,9 @@
-# Words for the generated parts of README.md (tools/gen_readme.py). Numbers never go here: every stat in the
+# Words for the generated parts of README.md and docs/weapons/*.md (tools/gen_readme.py). Numbers never go here: every stat in the
 # README is read from weapons/<id>.tres and cfg/addons/zz_medieval_weapons/weapon/**/<id>.yml (ticks at 64 Hz).
 # order: the README order, by menu (missing ids are appended alphabetically). class: the summary's Class column.
 id_prefix: ""
 summary_before: "## Using it"
-weapons_before: "## Credits"
+toc_before: "### In GameSpice"
 order: [longsword, dagger, battle_axe, war_axe, double_axe, mace, spear, round_shield, bow, crossbow]
 weapons:
   longsword:

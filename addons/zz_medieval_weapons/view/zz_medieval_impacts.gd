@@ -17,10 +17,6 @@ const COLOURS := {
 const HARD := [&"stone", &"steel", &"iron"]
 
 
-static func colour(surface: StringName) -> Color:
-	return COLOURS.get(surface, COLOURS[&"dirt"])
-
-
 ## Spawns a one-shot burst under [param parent] at [param point], thrown along [param normal].
 ## Frees itself. Returns the node.
 static func burst(parent: Node, point: Vector3, normal: Vector3, surface: StringName = &"dirt") -> CPUParticles3D:

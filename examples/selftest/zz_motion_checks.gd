@@ -311,7 +311,7 @@ func _flight() -> void:
 	_check(f.global_position.y < 2.0 - 4.0, "and drops under gravity (%s)" % f.global_position.y)
 	var burst := ZzMedievalImpacts.burst(root, Vector3(1, 1, 1), Vector3.UP, &"steel")
 	_check(burst.one_shot and burst.global_position.is_equal_approx(Vector3(1, 1, 1)), "a burst at the point")
-	_check(ZzMedievalImpacts.colour(&"flesh") != ZzMedievalImpacts.colour(&"wood"), "surfaces look different")
+	_check(ZzMedievalImpacts.COLOURS[&"flesh"] != ZzMedievalImpacts.COLOURS[&"wood"], "surfaces look different")
 	root.free()
 	_end()
 

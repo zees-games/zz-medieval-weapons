@@ -192,14 +192,6 @@ var _aim: float = 0.0        ## how far the bow is raised to the eye, eased so a
 var _off: float = 0.0        ## the draw hand's pull toward the string, eased so it leaves the string, not teleports
 var _follow: float = 0.0     ## seconds the bow stays up after a loose
 
-## How far a bow is raised to the eye, 0..1 (0 for anything else).
-func aim_weight() -> float:
-	return _aim
-
-
-func _last_draw() -> float:
-	return _prev_draw
-
 
 ## Steps every clock (swing, guard, draw, reload, look-over, holster) by [param dt] seconds. gs-sim's
 ## [code]GSSimMedievalAnim[/code] does it; the signals go out once the whole step is written.

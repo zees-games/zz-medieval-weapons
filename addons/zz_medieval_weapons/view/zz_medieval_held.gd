@@ -22,6 +22,9 @@ var show_arms: bool = true
 ## The node hangs from a carrier's hand bone (a figure's hand mount): the weapon sits in that hand as held, the carrier's own
 ## clips move it, and no arms are drawn. The string, nocked arrow and limb flex still follow the anim.
 var hand_mounted: bool = false
+## Added to the resting hand, unless [member hand_mounted]. gs-sim eases it to [member carry_shift_aimed] as a bow comes up.
+var carry_shift: Vector3 = Vector3.ZERO
+var carry_shift_aimed: Vector3 = Vector3.ZERO
 ## Draw the first-person arms from gs-player-char (textured, real hands) instead of the pack's procedural ones, when that addon is linked.
 ## Only for a view model: the host's [method Node.add_child] puts them at this node.
 var shared_arms: bool = false:
@@ -149,7 +152,7 @@ func bind(id: StringName, cfg: Dictionary = {}) -> void:
 	weapon_id = id
 	_row = ZzMedievalArtTable.row(id)
 	_cfg = cfg if not cfg.is_empty() else ZzMedievalConfig.load_all().get(String(id), {})
-	anim.configure(id, cfg)
+	anim.configure(id, _cfg)
 	_model = ZzMedievalModels.build(id)
 	_grip.add_child(_model)
 	_skel = null

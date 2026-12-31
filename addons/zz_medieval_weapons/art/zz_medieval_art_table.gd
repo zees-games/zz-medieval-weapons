@@ -111,8 +111,9 @@ static func _axe(heft: float) -> Dictionary:
 	}
 
 
+## The weapon's shared row: read it, do not write to it.
 static func row(id: StringName) -> Dictionary:
-	return rows().get(id, {})
+	return _grips.get(id, {})
 
 
 ## The transform that stands a vendored model upright with its grip at the origin: identity for a row without `align` or `grip`.
@@ -124,7 +125,7 @@ static func model_transform(id: StringName) -> Transform3D:
 
 
 static func has(id: StringName) -> bool:
-	return rows().has(id)
+	return _grips.has(id)
 
 
 ## gs-sim's string and limb geometry.

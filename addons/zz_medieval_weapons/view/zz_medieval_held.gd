@@ -24,7 +24,11 @@ var show_arms: bool = true
 var hand_mounted: bool = false
 ## Draw the first-person arms from gs-player-char (textured, real hands) instead of the pack's procedural ones, when that addon is linked.
 ## Only for a view model: the host's [method Node.add_child] puts them at this node.
-var shared_arms: bool = false
+var shared_arms: bool = false:
+	set(value):
+		shared_arms = value
+		if value and _grip != null and weapon_id != &"" and not hand_mounted:
+			_take_shared()
 var _shared: ZzMedievalSharedArms = null
 var _shared_for: StringName = &""
 var _dt: float = 0.0
@@ -170,6 +174,8 @@ func bind(id: StringName, cfg: Dictionary = {}) -> void:
 			anim.loosed.connect(loose)
 		if not anim.cue.is_connected(cue):
 			anim.cue.connect(cue)
+	if shared_arms and not hand_mounted:
+		_take_shared()
 	apply()
 
 

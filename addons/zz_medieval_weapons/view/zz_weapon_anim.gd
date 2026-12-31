@@ -101,25 +101,7 @@ func is_swinging() -> bool:
 ## swings alternate the way a person's do. Returns the style played. A crossbow's FIRE and a
 ## bow's LOOSE go through [method loose], not here.
 func start_use(which: int = -1, duration_s: float = 0.0) -> int:
-	var list := styles()
-	if which < 0:
-		if list.is_empty():
-			return ZzWeaponPose.Style.NONE
-		which = int(list[swings % list.size()])
-	if _holster_to > 0.0:
-		return ZzWeaponPose.Style.NONE   # a stowed weapon is not swung
-	inspecting = false
-	swings += 1
-	if which == ZzWeaponPose.Style.LOOSE or which == ZzWeaponPose.Style.FIRE:
-		loose()
-		return which
-	style = which
-	style_t = 0.0
-	style_dur = duration_s if duration_s > 0.0 else swing_s
-	_struck_sent = false
-	used.emit(style)
-	cue.emit(ZzMedievalArtTable.cue(id, &"bash" if style == ZzWeaponPose.Style.BASH else &"swing"))
-	return style
+	return _x_anim.swing(self, which, duration_s) if _x_anim != null else ZzWeaponPose.Style.NONE
 
 
 ## Starts the look-over: the weapon is raised and turned in the hand. Refused while swinging, guarding, drawing, reloading or stowed;
@@ -152,10 +134,8 @@ func holster(on: bool) -> void:
 
 
 func set_blocking(on: bool) -> void:
-	if on and not blocking:
-		cue.emit(&"guard_up")
-		inspecting = false
-	blocking = on
+	if _x_anim != null:
+		_x_anim.block(self, on)
 
 
 ## The bow's button. Holding draws; letting go looses if the draw reached [member min_charge]
@@ -175,46 +155,20 @@ func hold_draw(held: bool) -> void:
 ## A watcher's draw, from the replicated fraction: the copy eases to it instead of timing its
 ## own, since the owner's button is not on this machine.
 func set_draw(fraction: float) -> void:
-	_net_draw = clampf(fraction, 0.0, 1.0)
+	if _x_anim != null:
+		_x_anim.draw(self, fraction)
 
 
 func set_reloading(on: bool, duration_s: float = 0.0) -> void:
-	if on and not reloading:
-		reloading = true
-		loaded = false
-		_load_t = 0.0
-		_bolt_laid = false
-		inspecting = false
-		if duration_s > 0.0:
-			load_s = duration_s
-		cue.emit(&"reload_start")
-	elif not on and reloading:
-		# The simulation says the reload is over: snap to loaded rather than leave a
-		# watcher's crossbow forever half-cocked after a missed snapshot.
-		_finish_load()
+	if _x_anim != null:
+		_x_anim.reload(self, on, duration_s)
 
 
 ## Looses the arrow or bolt: the string snaps forward, the hand kicks and the missile is
 ## announced to whoever draws it.
 func loose() -> void:
-	var charge := 1.0 if _row.get("projectile", "") == "bolt" else maxf(draw, _last_draw())
-	_prev_draw = 0.0
-	if _net_draw >= 0.0:
-		_net_draw = 0.0
-	loosed.emit(charge)
-	cue.emit(&"bolt_fire" if _row.get("projectile", "") == "bolt" else &"bow_loose")
-	_kick = 1.0
-	drawing = false
-	if _row.get("projectile", "") == "bolt":
-		draw = 0.0
-		loaded = false
-	else:
-		draw = 0.0
-		nocked = false
-		_nock_wait = 0.32
-		_follow = 0.28
-	style = ZzWeaponPose.Style.NONE
-	style_t = 0.0
+	if _x_anim != null:
+		_x_anim.loose(self)
 
 
 ## The swing found something: the weapon recoils off it and a hit is heard. [param surface]
@@ -252,13 +206,6 @@ func _last_draw() -> float:
 func advance(dt: float) -> void:
 	if _x_anim != null:
 		_x_anim.advance(self, dt)  # perf-lint: allow dynamic_call optional native class, one call per frame
-
-
-func _finish_load() -> void:
-	reloading = false
-	loaded = true
-	draw = 1.0
-	cue.emit(&"reload_done")
 
 
 ## The hand's pose now: {pos, rot, string_pull, nock, off_string, block, inspect, holstered}. Offsets from

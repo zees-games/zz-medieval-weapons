@@ -52,15 +52,18 @@ static func uses_between(previous: int, now: int) -> int:
 ## counter of its own. Hook [member ZzWeaponAnim.used] and [member ZzWeaponAnim.loosed] to
 ## [method note_use] and every swing and loose is counted, with the style that played.
 class Sender extends RefCounted:
+	var _native: Object = GSNativeHooks.make(&"GSSimMedievalAnim", "medieval uses are not counted")
 	var seq: int = 0
 	var style: int = 0
 
 	func attach(anim: ZzWeaponAnim) -> void:
-		anim.used.connect(func(s: int) -> void: note_use(s))
+		if _native == null:
+			return
+		anim.used.connect(Callable(_native, &"use_count").bind(self))
 		# Capture the style, not the animation: a lambda holding [param anim] would make the
 		# animation own a callable that owns the animation, and neither would ever be freed.
 		var loose_style: int = ZzWeaponPose.Style.FIRE if anim.id == &"crossbow" else ZzWeaponPose.Style.LOOSE
-		anim.loosed.connect(func(_c: float) -> void: note_use(loose_style))
+		anim.loosed.connect(Callable(_native, &"loose_count").bind(loose_style, self))
 
 	func note_use(s: int) -> void:
 		seq = (seq + 1) % ZzMedievalNet.SEQ_WRAP

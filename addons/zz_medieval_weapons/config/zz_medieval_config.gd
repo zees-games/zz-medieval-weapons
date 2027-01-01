@@ -28,6 +28,7 @@ const IDS: Array[StringName] = [
 ]
 
 
+# hot-script: rules runs once at load or setup: config read at registration, on a weapon change and on a live profile edit, never per tick. Per-tick work here: WRITE IT IN RUST.
 static func defaults() -> Dictionary:
 	return {
 		"longsword": {
@@ -124,6 +125,7 @@ static func load_all(dir: String = "", roots: PackedStringArray = PackedStringAr
 
 
 ## The profile set the weapons load from. A set caches its profiles, which point back at it: call [method GSProfileSet.clear_cache] when done or it leaks.
+# hot-script: rules runs once at load or setup: config read at registration, on a weapon change and on a live profile edit, never per tick. Per-tick work here: WRITE IT IN RUST.
 static func profile_set(roots: PackedStringArray = PackedStringArray(), layer: Variant = null) -> GSProfileSet:
 	if roots.is_empty() and pack_cfg_root != "":
 		roots = PackedStringArray([pack_cfg_root]) + (base_roots if not base_roots.is_empty() else GSProfileSet.default_roots())

@@ -22,6 +22,7 @@ var _age: float = 0.0
 
 ## Builds a flight of [param projectile_id] ("arrow" or "bolt") at [param xf], flying at
 ## [param speed] along its -Z.
+# hot-script: rules runs on a launch. Per-tick work here: WRITE IT IN RUST.
 static func launch(parent: Node, projectile_id: StringName, xf: Transform3D, speed: float, gravity: float) -> ZzProjectileFlight:
 	var f := ZzProjectileFlight.new()
 	f.name = "Flight"

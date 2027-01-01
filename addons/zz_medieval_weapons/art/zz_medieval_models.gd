@@ -17,7 +17,7 @@ const STRING := Color(0.80, 0.76, 0.64)   # waxed linen
 ## Where the glbs are, first hit wins: `assets/` beside the project; for a pack a host mounted (gs-cloud puts it under `<prefix>/addons/zz_medieval_weapons/`) `<prefix>/assets/`; and for an addon
 ## only symlinked into a game's `addons/` (the glbs stay in the pack's own checkout, outside the game's `res://`) the `assets/` beside the link's target, an absolute path [method build] reads at run time.
 ## Pass [param link_target] (addon dir `res://...` -> real directory, "" if not a link) to test the lookup without a real symlink.
-static func asset_dirs(script_path: String = "", link_target: Callable = Callable()) -> Array[String]:
+static func asset_dirs(script_path: String = "", link_target: Callable = Callable()) -> Array[String]:  # hot-script: rules runs while models load. Per-tick work here: WRITE IT IN RUST.
 	if script_path == "":
 		script_path = (ZzMedievalModels as Script).resource_path
 	var dirs: Array[String] = []
@@ -61,11 +61,13 @@ static func is_imported(id: StringName) -> bool:
 	return model_path(id).begins_with("res://") and not is_placeholder(id)
 
 
+# hot-script: rules runs while models load. Per-tick work here: WRITE IT IN RUST.
 static func _exists(path: String) -> bool:
 	return ResourceLoader.exists(path) if path.begins_with("res://") else FileAccess.file_exists(path)
 
 
 ## A glb read straight from disk, for a pack outside the project (no import, so no .godot cache to go stale).
+# hot-script: rules runs while models load. Per-tick work here: WRITE IT IN RUST.
 static func _read_glb(path: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -135,6 +137,7 @@ static func placeholder(id: StringName) -> Node3D:
 
 
 ## `assets/<id>.glb` instanced, or null when there is none.
+# hot-script: rules runs while models load. Per-tick work here: WRITE IT IN RUST.
 static func _vendored(id: StringName) -> Node3D:
 	var path := model_path(id)
 	if path.begins_with("res://"):
@@ -149,6 +152,7 @@ static func _vendored(id: StringName) -> Node3D:
 
 ## The arrow or bolt a bow or crossbow looses: along -Z, the way a projectile flies, centred, [method projectile_length]
 ## long. `assets/arrow.glb` / `bolt.glb` when present (shaft, head, fletching), else a primitive.
+# hot-script: rules runs while models load. Per-tick work here: WRITE IT IN RUST.
 static func projectile(projectile_id: StringName) -> Node3D:
 	var vendored := _vendored(projectile_id)
 	if vendored != null:
@@ -181,6 +185,7 @@ static func _haft(root: Node3D, length: float) -> void:
 	_cyl(root, 0.022, length, Vector3(0, length * 0.5 - 0.2, 0), WOOD)
 
 
+# hot-script: rules runs while models load. Per-tick work here: WRITE IT IN RUST.
 static func _add(root: Node3D, mesh: Mesh, pos: Vector3, color: Color) -> MeshInstance3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
@@ -193,6 +198,7 @@ static func _add(root: Node3D, mesh: Mesh, pos: Vector3, color: Color) -> MeshIn
 	return mi
 
 
+# hot-script: rules runs while models load. Per-tick work here: WRITE IT IN RUST.
 static func _box(root: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
 	var m := BoxMesh.new()
 	m.size = size
@@ -206,6 +212,7 @@ static func _sphere(root: Node3D, r: float, pos: Vector3, color: Color) -> MeshI
 	return _add(root, m, pos, color)
 
 
+# hot-script: rules runs while models load. Per-tick work here: WRITE IT IN RUST.
 static func _cyl(root: Node3D, r: float, h: float, pos: Vector3, color: Color) -> MeshInstance3D:
 	var m := CylinderMesh.new()
 	m.top_radius = r
@@ -222,6 +229,7 @@ static func _spike(root: Node3D, centre: Vector3, dir: Vector3) -> void:
 
 
 ## A thin box from [param a] to [param b].
+# hot-script: rules runs while models load. Per-tick work here: WRITE IT IN RUST.
 static func _segment(root: Node3D, a: Vector3, b: Vector3, thick: float, color: Color) -> MeshInstance3D:
 	var dir := (b - a).normalized()
 	var up := Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT

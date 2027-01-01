@@ -112,6 +112,7 @@ static func _axe(heft: float) -> Dictionary:
 
 
 ## The weapon's shared row: read it, do not write to it.
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func row(id: StringName) -> Dictionary:
 	return _grips.get(id, {})
 
@@ -124,6 +125,7 @@ static func model_transform(id: StringName) -> Transform3D:
 	return Transform3D(basis, -(r.get("grip", Vector3.ZERO) as Vector3))
 
 
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func has(id: StringName) -> bool:
 	return _grips.has(id)
 

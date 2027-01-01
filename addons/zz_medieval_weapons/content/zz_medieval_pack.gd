@@ -20,6 +20,7 @@ static func weapons(cfg: Dictionary = {}) -> Array[GSWeaponDef]:
 	return out
 
 
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func damage_types() -> Dictionary:
 	var out: Dictionary = {}
 	for id in ["slash", "pierce", "strike"]:

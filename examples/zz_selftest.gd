@@ -110,7 +110,7 @@ func _profiles() -> void:
 	# Game and server tiers.
 	var tmp := _root("tiers")
 	_write(tmp.path_join("game/tg/weapon/longsword.yml"), "extra:\n  damage: 77.0\n")
-	_write(tmp.path_join("server/weapon/mace.yml"), "slot: 2\n")
+	_write(tmp.path_join("server/game/tg/weapon/mace.yml"), "slot: 2\n")
 	ZzMedievalConfig.game = "tg"
 	var tiered := ZzMedievalConfig.load_all("", PackedStringArray(["res://cfg", tmp]))
 	ZzMedievalConfig.game = ""

@@ -99,6 +99,7 @@ static func defaults() -> Dictionary:
 ## Defaults, then `weapon` profiles of every tier, then old-style ymls (an operator's own tuning, still wins),
 ## environment and command line. [param dir] reads old-style ymls instead of the cfg tree; [param roots]
 ## replaces the profile roots (tests); [param layer] is a runtime layer (id -> {path: value}).
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func load_all(dir: String = "", roots: PackedStringArray = PackedStringArray(), layer: Variant = null) -> Dictionary:
 	errors = PackedStringArray()
 	var merged := defaults()
@@ -151,6 +152,7 @@ static func upgraded(id: StringName, ids: Array, roots: PackedStringArray = Pack
 	return res
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _overlay(row: Dictionary, p: GSProfile) -> void:
 	for k in p.values:
 		if row.has(k):
@@ -161,6 +163,7 @@ static func _overlay(row: Dictionary, p: GSProfile) -> void:
 
 ## gs-core's GSAddonConfig, reached by reflection so this pack parses (and falls back)
 ## where gs-core predates it. It also layers environment and the command line.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _from_core(defs: Dictionary) -> Dictionary:
 	for entry: Dictionary in ProjectSettings.get_global_class_list():
 		if entry.get("class", "") != "GSAddonConfig":
@@ -179,6 +182,7 @@ static func _from_core(defs: Dictionary) -> Dictionary:
 
 
 ## The fallback reader: every `*.yml` in [param dir], in name order, merged by weapon id.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _from_files(dir: String) -> Dictionary:
 	var out: Dictionary = {}
 	if not DirAccess.dir_exists_absolute(dir):
@@ -201,6 +205,7 @@ static func _from_files(dir: String) -> Dictionary:
 	return out
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _yaml() -> Script:
 	for entry: Dictionary in ProjectSettings.get_global_class_list():
 		if entry.get("class", "") == "GSYaml":

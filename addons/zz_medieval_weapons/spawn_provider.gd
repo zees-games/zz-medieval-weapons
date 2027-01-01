@@ -10,6 +10,7 @@ const ROOT := "res://addons/zz_medieval_weapons/"
 ## The contract game-zombie-zone's zz_packs.gd reads by path and name: [code]weapon_defs(types := {})[/code]
 ## returns every definition. [param types] (id -> GSDamageType) replaces this pack's own entry of that id.
 ## Numbers come from [method ZzMedievalConfig.load_all]; [param cfg_dir] reads another directory (tests).
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func weapon_defs(types: Dictionary = {}, cfg_dir: String = "") -> Array[GSWeaponDef]:
 	var table := ZzMedievalPack.damage_types()
 	for key in types:

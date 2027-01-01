@@ -35,6 +35,7 @@ static func asset_dirs(script_path: String = "", link_target: Callable = Callabl
 	return dirs
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func model_path(id: StringName) -> String:
 	var file := String(id) + ".glb"
 	for dir in asset_dirs():
@@ -77,6 +78,7 @@ static func _read_glb(path: String) -> Node3D:
 
 
 ## Where `res://addons/<pack>` really lives when it is a symlink (followed through a chain of links), else "".
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _resolve_link(addon_res: String) -> String:
 	var path := ProjectSettings.globalize_path(addon_res)
 	var followed := false
